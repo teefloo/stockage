@@ -1,0 +1,31 @@
+STOCKAGE — PREMIER LANCEMENT SUR macOS
+======================================
+
+Stockage n'est pas notarié par Apple (pas de certificat Apple Developer
+payant). Sur macOS 15 et plus récents, le premier lancement affiche :
+  « Stockage.app ne s'ouvre pas »
+  (en anglais : « Stockage.app Not Opened »)
+avec les boutons « Terminé » et « Placer dans la corbeille ».
+
+Ne cliquez pas sur « Placer dans la corbeille ». Faites ceci :
+
+1. Cliquez sur « Terminé » (Done).
+2. Ouvrez Réglages Système > Confidentialité et sécurité.
+3. Descendez jusqu'à la section Sécurité.
+4. Cliquez sur « Ouvrir quand même » (Open Anyway) à côté de Stockage.
+5. Dans la boîte qui s'affiche, cliquez à nouveau sur « Ouvrir quand même »
+   (le bouton peut s'appeler « Ouvrir » selon la version de macOS).
+6. Confirmez avec Touch ID ou le mot de passe du Mac, puis cliquez sur « OK ».
+
+Le bouton « Ouvrir quand même » reste disponible environ une heure après
+la tentative d'ouverture. S'il n'apparaît pas, double-cliquez à nouveau
+sur Stockage, puis retournez dans Réglages Système.
+
+Sur macOS 14 et antérieurs : clic droit sur Stockage > Ouvrir > Ouvrir.
+
+Autre solution, dans le Terminal :
+  xattr -dr com.apple.quarantine /Applications/Stockage.app
+
+Ensuite, Stockage s'ouvre normalement par double-clic et le navigateur
+par défaut s'affiche.
+Plus d'informations : https://github.com/teefloo/stockage#installation

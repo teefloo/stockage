@@ -38,6 +38,7 @@ else
   codesign --force --deep --sign - release/Stockage.app
 fi
 lipo -archs release/Stockage.app/Contents/MacOS/Stockage
+codesign --verify --deep --strict release/Stockage.app
 
 if [ -n "$SIGN_IDENTITY" ] && [ -n "${STOCKAGE_NOTARY_PROFILE:-}" ]; then
   echo "    Notarizing with keychain profile: $STOCKAGE_NOTARY_PROFILE"
@@ -56,35 +57,7 @@ fi
 rm -rf release/dmg && mkdir -p release/dmg
 cp -R release/Stockage.app release/dmg/
 ln -s /Applications release/dmg/Applications
-cat > "release/dmg/LISEZ-MOI - Ouvrir Stockage.txt" <<'EOF'
-STOCKAGE — PREMIER LANCEMENT SUR macOS
-======================================
-
-Stockage n'est pas notarié par Apple (pas de certificat Apple Developer
-payant). Au premier lancement, macOS peut afficher :
-  « Stockage.app ne s'ouvre pas »
-  (en anglais : « Stockage.app Not Opened »)
-avec les boutons « Terminé » et « Placer dans la corbeille ».
-
-Ne cliquez pas sur « Placer dans la corbeille ». Faites ceci :
-
-1. Cliquez sur « Terminé » (Done).
-2. Ouvrez Réglages Système > Confidentialité et sécurité.
-3. Descendez jusqu'à la section Sécurité.
-4. Cliquez sur « Ouvrir quand même » (Open Anyway) à côté de Stockage.
-5. Confirmez avec Touch ID ou le mot de passe du Mac.
-6. Dans la boîte de dialogue qui s'affiche, cliquez sur « Ouvrir ».
-
-Le bouton « Ouvrir quand même » reste disponible environ une heure après
-la tentative d'ouverture. S'il n'apparaît pas, double-cliquez à nouveau
-sur Stockage, puis retournez dans Réglages Système.
-
-Autre solution, dans le Terminal :
-  xattr -dr com.apple.quarantine /Applications/Stockage.app
-
-Ensuite, Stockage s'ouvre normalement par double-clic.
-Plus d'informations : https://github.com/teefloo/stockage#installation
-EOF
+cp packaging/LISEZ-MOI-macOS.txt "release/dmg/LISEZ-MOI - Ouvrir Stockage.txt"
 
 rm -f release/Stockage-1.0.0-macOS.dmg
 hdiutil create -volname "Stockage" -srcfolder release/dmg -ov -format UDZO \
