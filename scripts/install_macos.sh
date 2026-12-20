@@ -10,9 +10,15 @@ set -euo pipefail
 REPO="teefloo/stockage"
 APP_DIR="${STOCKAGE_APP_DIR:-/Applications}"
 DMG_URL="https://github.com/${REPO}/releases/latest/download/Stockage-macOS.dmg"
+TARGET="${APP_DIR}/Stockage.app"
 
 if [ "$(uname -s)" != "Darwin" ]; then
   echo "Ce script ne fonctionne que sur macOS." >&2
+  exit 1
+fi
+
+if [ ! -d "$APP_DIR" ] || [ ! -w "$APP_DIR" ]; then
+  echo "Impossible d'écrire dans ${APP_DIR}. Copiez Stockage.app dans Applications à la main." >&2
   exit 1
 fi
 
@@ -21,17 +27,22 @@ MOUNT_POINT="${TMP_DIR}/dmg"
 DMG_PATH="${TMP_DIR}/Stockage.dmg"
 MOUNTED=0
 
-cleanup() {
+detach_dmg() {
   if [ "$MOUNTED" = "1" ]; then
     hdiutil detach "$MOUNT_POINT" -quiet >/dev/null 2>&1 || true
+    MOUNTED=0
   fi
+}
+
+cleanup() {
+  detach_dmg
   rm -rf "$TMP_DIR"
 }
 trap cleanup EXIT
 
 echo "==> Téléchargement de Stockage..."
-if ! curl -fsSL "$DMG_URL" -o "$DMG_PATH"; then
-  # Fallback: find the macOS DMG asset of the latest release through the GitHub API.
+if ! curl -fsSL "$DMG_URL" -o "$DMG_PATH" 2>/dev/null; then
+  # Repli : chercher l'image macOS de la dernière release via l'API GitHub.
   API_URL="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
     | grep -o '"browser_download_url": *"[^"]*-macOS\.dmg"' \
     | head -n 1 | sed 's/.*"\(https[^"]*\)"/\1/' || true)"
@@ -52,26 +63,19 @@ if [ ! -d "$MOUNT_POINT/Stockage.app" ]; then
   exit 1
 fi
 
-if [ ! -d "$APP_DIR" ] || [ ! -w "$APP_DIR" ]; then
-  echo "Impossible d'écrire dans ${APP_DIR}. Copiez Stockage.app dans Applications à la main." >&2
-  exit 1
-fi
-
-if pgrep -f "Stockage.app/Contents/MacOS/Stockage" >/dev/null 2>&1; then
+if pgrep -f "${TARGET}/Contents/MacOS/Stockage" >/dev/null 2>&1; then
   echo "==> Fermeture de Stockage..."
-  pkill -f "Stockage.app/Contents/MacOS/Stockage" >/dev/null 2>&1 || true
+  pkill -f "${TARGET}/Contents/MacOS/Stockage" >/dev/null 2>&1 || true
   sleep 1
 fi
 
-TARGET="${APP_DIR}/Stockage.app"
 echo "==> Installation dans ${APP_DIR}..."
 rm -rf "$TARGET"
 ditto "$MOUNT_POINT/Stockage.app" "$TARGET"
 xattr -dr com.apple.quarantine "$TARGET" >/dev/null 2>&1 || true
 
 echo "==> Nettoyage..."
-hdiutil detach "$MOUNT_POINT" -quiet >/dev/null 2>&1 || true
-MOUNTED=0
+detach_dmg
 
 echo "Stockage est installé dans ${TARGET}."
 if [ "${STOCKAGE_NO_OPEN:-0}" != "1" ]; then

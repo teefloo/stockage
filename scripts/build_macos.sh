@@ -8,6 +8,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+VERSION="$(sed -n 's/^[[:space:]]*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)"
+if [ -z "$VERSION" ]; then
+  echo "Version introuvable dans package.json" >&2
+  exit 1
+fi
+
 echo "==> 1/4 Building the web interface"
 npm run build
 
@@ -19,7 +25,7 @@ fi
 
 echo "==> 3/4 Building Stockage.app (universal2)"
 rm -rf build release/Stockage.app
-STOCKAGE_ARCH="${STOCKAGE_ARCH:-universal2}" .build-venv/bin/pyinstaller --noconfirm --clean \
+STOCKAGE_ARCH="${STOCKAGE_ARCH:-universal2}" STOCKAGE_VERSION="$VERSION" .build-venv/bin/pyinstaller --noconfirm --clean \
   --distpath release --workpath build packaging/Stockage.spec
 
 echo "==> 4/4 Signing, notarizing (if configured) and creating the DMG"
@@ -59,13 +65,14 @@ cp -R release/Stockage.app release/dmg/
 ln -s /Applications release/dmg/Applications
 cp packaging/LISEZ-MOI-macOS.txt "release/dmg/LISEZ-MOI - Ouvrir Stockage.txt"
 
-rm -f release/Stockage-1.0.0-macOS.dmg
+DMG_PATH="release/Stockage-${VERSION}-macOS.dmg"
+rm -f "$DMG_PATH"
 hdiutil create -volname "Stockage" -srcfolder release/dmg -ov -format UDZO \
-  release/Stockage-1.0.0-macOS.dmg >/dev/null
+  "$DMG_PATH" >/dev/null
 if [ -n "$SIGN_IDENTITY" ]; then
-  codesign --force --timestamp --sign "$SIGN_IDENTITY" release/Stockage-1.0.0-macOS.dmg
+  codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG_PATH"
 fi
 rm -rf release/dmg
-cp -f release/Stockage-1.0.0-macOS.dmg release/Stockage-macOS.dmg
-echo "Done: release/Stockage.app, release/Stockage-1.0.0-macOS.dmg and release/Stockage-macOS.dmg"
-ls -lh release/Stockage-1.0.0-macOS.dmg release/Stockage-macOS.dmg
+cp -f "$DMG_PATH" release/Stockage-macOS.dmg
+echo "Done: release/Stockage.app, ${DMG_PATH} and release/Stockage-macOS.dmg"
+ls -lh "$DMG_PATH" release/Stockage-macOS.dmg

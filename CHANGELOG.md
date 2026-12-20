@@ -17,6 +17,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respe
 - Script de construction Windows : PyInstaller (onedir) + Inno Setup 6 (installateur par utilisateur, sans droits administrateur).
 - 78 tests automatisés (`server/selftest.py`).
 - Workflow GitHub Actions qui construit l'installateur Windows et le joint à la release.
+- Installation macOS en une commande (`scripts/install_macos.sh`) et liens de téléchargement stables (`Stockage-macOS.dmg`, `Stockage-Windows.exe`).
+- Note d'ouverture (Gatekeeper) dans l'image disque macOS et procédure de test manuel Windows (`docs/TEST-WINDOWS.md`).
 
 ### Sécurité
 

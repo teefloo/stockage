@@ -68,19 +68,17 @@ Le script télécharge la dernière version, installe Stockage dans Applications
 
 **Option 2 — avec la souris**
 
-1. Télécharger `Stockage-macOS.dmg` et l'ouvrir.
-2. Glisser **Stockage.app** dans le dossier **Applications**.
-3. Ouvrir **Stockage** depuis Applications : le navigateur par défaut s'ouvre sur l'application.
-
 L'application n'est pas notariée par Apple (pas de certificat Developer ID). Sur macOS 15 et plus récents, le clic droit → Ouvrir ne suffit plus : au premier lancement, macOS affiche « Stockage.app ne s'ouvre pas » avec les boutons « Terminé » et « Placer dans la corbeille ». Faire alors :
 
-1. Cliquer sur **Terminé**. Ne pas déplacer l'application dans la corbeille.
-2. Ouvrir **Réglages Système → Confidentialité et sécurité** et défiler jusqu'à la section **Sécurité**.
-3. Cliquer sur **Ouvrir quand même** à côté de Stockage.
-4. Dans la boîte qui s'affiche, cliquer à nouveau sur **Ouvrir quand même** (le bouton peut s'appeler **Ouvrir** selon la version de macOS).
-5. Confirmer avec Touch ID ou le mot de passe du Mac, puis cliquer sur **OK**.
+1. Télécharger `Stockage-macOS.dmg`, ouvrir l'image et glisser **Stockage.app** dans le dossier **Applications**.
+2. Ouvrir **Stockage** depuis Applications : la boîte « Stockage.app ne s'ouvre pas » apparaît.
+3. Cliquer sur **Terminé**. Ne pas déplacer l'application dans la corbeille.
+4. Ouvrir **Réglages Système → Confidentialité et sécurité** et défiler jusqu'à la section **Sécurité**.
+5. Cliquer sur **Ouvrir quand même** à côté de Stockage.
+6. Dans la boîte qui s'affiche, cliquer à nouveau sur **Ouvrir quand même** (le bouton peut s'appeler **Ouvrir** selon la version de macOS).
+7. Confirmer avec Touch ID ou le mot de passe du Mac, puis cliquer sur **OK**.
 
-Le bouton **Ouvrir quand même** reste disponible environ une heure après la tentative d'ouverture. S'il n'apparaît pas, double-cliquer à nouveau sur Stockage, puis retourner dans Réglages Système. Ensuite, l'application s'ouvre normalement par double-clic.
+Le bouton **Ouvrir quand même** reste disponible environ une heure après la tentative d'ouverture. S'il n'apparaît pas, double-cliquer à nouveau sur Stockage, puis retourner dans Réglages Système. Ensuite, l'application s'ouvre normalement par double-clic et le navigateur par défaut s'affiche.
 
 Sur macOS 14 et antérieurs : clic droit sur Stockage → **Ouvrir** → **Ouvrir**.
 
@@ -175,7 +173,7 @@ Le selftest couvre : règles, périmètre et 5 niveaux ; cohérence de l'index r
 ### Construire les installateurs
 
 ```sh
-# macOS : .app universelle + .dmg  → release/Stockage.app, release/Stockage-1.0.0-macOS.dmg,
+# macOS : .app universelle + .dmg  → release/Stockage.app, release/Stockage-<version>-macOS.dmg,
 #         release/Stockage-macOS.dmg (nom stable utilisé par les liens de téléchargement)
 bash scripts/build_macos.sh
 
@@ -191,7 +189,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 # (onglet Actions → Build Windows installer → Run workflow)
 ```
 
-`packaging/Stockage.spec` (PyInstaller) embarque `dist/` (interface compilée) ; en mode empaqueté, les données sont stockées dans `~/Library/Application Support/Stockage` (macOS) ou `%LOCALAPPDATA%\Stockage` (Windows). Le script macOS et le workflow Windows publient aussi un nom stable (`Stockage-macOS.dmg`, `Stockage-Windows.exe`) en plus du fichier versionné : c'est lui qu'utilisent les liens de téléchargement directs du README et le script `install_macos.sh`.
+`packaging/Stockage.spec` (PyInstaller) embarque `dist/` (interface compilée) ; en mode empaqueté, les données sont stockées dans `~/Library/Application Support/Stockage` (macOS) ou `%LOCALAPPDATA%\Stockage` (Windows). Le script macOS crée aussi `release/Stockage-macOS.dmg` et le workflow Windows joint `Stockage-Windows.exe` à la release : ces noms stables servent aux liens de téléchargement directs du README et au script `install_macos.sh`. La liste des étapes de publication est dans [CONTRIBUTING.md](CONTRIBUTING.md#publier-une-version).
 
 ### Développement frontend
 

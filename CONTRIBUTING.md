@@ -39,6 +39,19 @@ Ajoutez un test dans `server/selftest.py` pour chaque règle de classement ou pr
 - Ne jamais afficher une estimation comme une certitude.
 - Messages d'interface en français, phrases courtes.
 
+## Publier une version
+
+1. Mettre à jour le numéro de version dans `package.json` et compléter [CHANGELOG.md](CHANGELOG.md).
+2. Construire les installateurs :
+   - macOS : `bash scripts/build_macos.sh` produit `release/Stockage-<version>-macOS.dmg` et `release/Stockage-macOS.dmg`.
+   - Windows : lancer le workflow **Build Windows installer** (onglet Actions → Run workflow, champ `tag`) ; il joint `Stockage-Setup-<version>.exe` et `Stockage-Windows.exe` à la release.
+3. Créer la release GitHub avec le tag `v<version>` et y joindre les deux fichiers macOS (`Stockage-<version>-macOS.dmg` et `Stockage-macOS.dmg`).
+4. Vérifier que ces deux liens répondent :
+   - `https://github.com/teefloo/stockage/releases/latest/download/Stockage-macOS.dmg`
+   - `https://github.com/teefloo/stockage/releases/latest/download/Stockage-Windows.exe`
+
+Les noms sans numéro de version (`Stockage-macOS.dmg`, `Stockage-Windows.exe`) sont obligatoires : le README, la note du DMG et `scripts/install_macos.sh` les utilisent.
+
 ## Licence
 
 En contribuant, vous acceptez que votre code soit publié sous licence [MIT](LICENSE).

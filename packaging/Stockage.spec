@@ -13,6 +13,7 @@ SERVER = os.path.join(ROOT, "server")
 DIST = os.path.join(ROOT, "dist")
 ASSETS = os.path.join(ROOT, "packaging", "assets")
 ARCH = os.environ.get("STOCKAGE_ARCH", "universal2" if sys.platform == "darwin" else None)
+VERSION = os.environ.get("STOCKAGE_VERSION", "1.0.0")
 
 datas = [(DIST, "dist")]
 hiddenimports = [
@@ -81,8 +82,8 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleDisplayName": "Stockage",
             "CFBundleName": "Stockage",
-            "CFBundleShortVersionString": "1.0.0",
-            "CFBundleVersion": "1.0.0",
+            "CFBundleShortVersionString": VERSION,
+            "CFBundleVersion": VERSION,
             "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
             "LSUIElement": False,

@@ -18,6 +18,7 @@ Write-Host "==> 2/3 Building the executable with PyInstaller"
 python -m pip install --quiet --upgrade pyinstaller
 if (Test-Path build) { Remove-Item -Recurse -Force build }
 if (Test-Path release\Stockage) { Remove-Item -Recurse -Force release\Stockage }
+$env:STOCKAGE_VERSION = $Version
 python -m PyInstaller --noconfirm --clean --distpath release --workpath build packaging\Stockage.spec
 
 Write-Host "==> 3/3 Building the installer with Inno Setup"
