@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Index local d'audit (plusieurs centaines de Mo) et journaux
+data/
+.build-venv/
+build/
+release/
+packaging/assets/icon-1024.png
+
+# Systeme et outil local
+.DS_Store
+.freebuff/
