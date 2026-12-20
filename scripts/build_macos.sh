@@ -66,5 +66,6 @@ if [ -n "$SIGN_IDENTITY" ]; then
   codesign --force --timestamp --sign "$SIGN_IDENTITY" release/Stockage-1.0.0-macOS.dmg
 fi
 rm -rf release/dmg
-echo "Done: release/Stockage.app and release/Stockage-1.0.0-macOS.dmg"
-ls -lh release/Stockage-1.0.0-macOS.dmg
+cp -f release/Stockage-1.0.0-macOS.dmg release/Stockage-macOS.dmg
+echo "Done: release/Stockage.app, release/Stockage-1.0.0-macOS.dmg and release/Stockage-macOS.dmg"
+ls -lh release/Stockage-1.0.0-macOS.dmg release/Stockage-macOS.dmg

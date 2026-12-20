@@ -115,4 +115,5 @@ jobs:
           $installer = "release\Stockage-Setup-${{ steps.meta.outputs.version }}.exe"
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) { throw "Release introuvable : $tag" }
-          gh release upload $tag $installer --clobber
+          Copy-Item $installer "release\Stockage-Windows.exe" -Force
+          gh release upload $tag $installer "release\Stockage-Windows.exe" --clobber

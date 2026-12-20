@@ -1,21 +1,32 @@
-STOCKAGE — PREMIER LANCEMENT SUR macOS
-======================================
+STOCKAGE — INSTALLATION ET PREMIER LANCEMENT SUR macOS
+======================================================
 
 Stockage n'est pas notarié par Apple (pas de certificat Apple Developer
-payant). Sur macOS 15 et plus récents, le premier lancement affiche :
+payant). Au premier lancement, macOS 15 et plus récents affichent :
   « Stockage.app ne s'ouvre pas »
   (en anglais : « Stockage.app Not Opened »)
 avec les boutons « Terminé » et « Placer dans la corbeille ».
 
-Ne cliquez pas sur « Placer dans la corbeille ». Faites ceci :
+OPTION 1 — TERMINAL, EN UNE COMMANDE (LE PLUS SIMPLE)
 
-1. Cliquez sur « Terminé » (Done).
-2. Ouvrez Réglages Système > Confidentialité et sécurité.
-3. Descendez jusqu'à la section Sécurité.
-4. Cliquez sur « Ouvrir quand même » (Open Anyway) à côté de Stockage.
-5. Dans la boîte qui s'affiche, cliquez à nouveau sur « Ouvrir quand même »
+1. Ouvrez Terminal (Applications > Utilitaires > Terminal).
+2. Collez cette ligne, puis appuyez sur Entrée :
+   curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash
+3. Stockage est installé dans Applications et s'ouvre. Vous pouvez
+   ensuite éjecter l'image disque et supprimer le fichier .dmg.
+
+OPTION 2 — AVEC LA SOURIS
+
+1. Glissez Stockage.app dans le dossier Applications.
+2. Ouvrez Stockage depuis Applications.
+3. Cliquez sur « Terminé » (Done). Ne cliquez pas sur « Placer dans la
+   corbeille ».
+4. Ouvrez Réglages Système > Confidentialité et sécurité, puis descendez
+   jusqu'à la section Sécurité.
+5. Cliquez sur « Ouvrir quand même » (Open Anyway) à côté de Stockage.
+6. Dans la boîte qui s'affiche, cliquez à nouveau sur « Ouvrir quand même »
    (le bouton peut s'appeler « Ouvrir » selon la version de macOS).
-6. Confirmez avec Touch ID ou le mot de passe du Mac, puis cliquez sur « OK ».
+7. Confirmez avec Touch ID ou le mot de passe du Mac, puis cliquez sur « OK ».
 
 Le bouton « Ouvrir quand même » reste disponible environ une heure après
 la tentative d'ouverture. S'il n'apparaît pas, double-cliquez à nouveau
@@ -23,7 +34,7 @@ sur Stockage, puis retournez dans Réglages Système.
 
 Sur macOS 14 et antérieurs : clic droit sur Stockage > Ouvrir > Ouvrir.
 
-Autre solution, dans le Terminal :
+Autre solution si Stockage.app est déjà dans Applications :
   xattr -dr com.apple.quarantine /Applications/Stockage.app
 
 Ensuite, Stockage s'ouvre normalement par double-clic et le navigateur

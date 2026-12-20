@@ -14,7 +14,16 @@
 
 **Stockage** est une application de bureau, **100 % locale et hors ligne**, qui montre ce qui occupe réellement le disque et aide à nettoyer sans risque. Elle classe chaque élément en 5 niveaux de couleur, explique chaque recommandation en une phrase et ne supprime jamais rien sans confirmation explicite.
 
-Aucun compte. Aucun terminal. Aucun serveur externe. Le backend repose sur Python (bibliothèque standard uniquement) et l'interface sur Vite (JavaScript sans framework), empaquetés en application native pour macOS et Windows.
+Aucun compte. Aucun serveur externe. Aucune ligne de commande n'est obligatoire. Le backend repose sur Python (bibliothèque standard uniquement) et l'interface sur Vite (JavaScript sans framework), empaquetés en application native pour macOS et Windows.
+
+## Télécharger
+
+| Système | Téléchargement direct | Nom du fichier |
+|---|---|---|
+| macOS (Apple Silicon + Intel) | **[Télécharger Stockage pour macOS](https://github.com/teefloo/stockage/releases/latest/download/Stockage-macOS.dmg)** | `Stockage-macOS.dmg` |
+| Windows 64 bits | **[Télécharger Stockage pour Windows](https://github.com/teefloo/stockage/releases/latest/download/Stockage-Windows.exe)** | `Stockage-Windows.exe` |
+
+Ces liens pointent toujours vers la dernière version. Les fichiers versionnés et les notes de version sont sur la page [Releases](../../releases/latest).
 
 ## Points forts
 
@@ -43,13 +52,25 @@ Aucun compte. Aucun terminal. Aucun serveur externe. Le backend repose sur Pytho
 
 ## Installation
 
-Les installateurs sont sur la page **[Releases](../../releases/latest)**.
-
 ### macOS (Apple Silicon + Intel)
 
-1. Télécharger `Stockage-1.0.0-macOS.dmg`.
-2. Ouvrir l'image et glisser **Stockage.app** dans le dossier **Applications**.
-3. Ouvrir **Stockage** depuis le dossier Applications : le navigateur par défaut s'ouvre sur l'application.
+Deux méthodes. La première demande une seule ligne à coller.
+
+**Option 1 — Terminal, en une commande (le plus rapide)**
+
+Ouvrir **Terminal** (Applications → Utilitaires → Terminal), coller cette ligne et appuyer sur Entrée :
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash
+```
+
+Le script télécharge la dernière version, installe Stockage dans Applications, retire l'avertissement de macOS et ouvre l'application. Son contenu est lisible dans [scripts/install_macos.sh](scripts/install_macos.sh).
+
+**Option 2 — avec la souris**
+
+1. Télécharger `Stockage-macOS.dmg` et l'ouvrir.
+2. Glisser **Stockage.app** dans le dossier **Applications**.
+3. Ouvrir **Stockage** depuis Applications : le navigateur par défaut s'ouvre sur l'application.
 
 L'application n'est pas notariée par Apple (pas de certificat Developer ID). Sur macOS 15 et plus récents, le clic droit → Ouvrir ne suffit plus : au premier lancement, macOS affiche « Stockage.app ne s'ouvre pas » avec les boutons « Terminé » et « Placer dans la corbeille ». Faire alors :
 
@@ -67,10 +88,10 @@ Autre solution, dans le Terminal : `xattr -dr com.apple.quarantine /Applications
 
 ### Windows (64 bits)
 
-1. Télécharger `Stockage-Setup-1.0.0.exe` (installateur par utilisateur, sans droits administrateur).
-2. Lancer l'installateur. À la fin, **Stockage** se lance et ouvre le navigateur par défaut.
-
-L'installateur Windows n'est pas signé numériquement : SmartScreen peut afficher « Informations supplémentaires → Exécuter quand même ».
+1. Télécharger `Stockage-Windows.exe` (installateur par utilisateur, sans droits administrateur).
+2. Lancer l'installateur.
+3. Si Windows affiche « Windows a protégé votre ordinateur » : cliquer sur **Informations complémentaires**, puis sur **Exécuter quand même**. L'installateur n'est pas signé numériquement.
+4. À la fin, **Stockage** se lance et ouvre le navigateur par défaut.
 
 > L'interface est servie par un petit serveur local lié à `127.0.0.1` uniquement. Aucune donnée ne quitte la machine.
 
@@ -154,7 +175,8 @@ Le selftest couvre : règles, périmètre et 5 niveaux ; cohérence de l'index r
 ### Construire les installateurs
 
 ```sh
-# macOS : .app universelle + .dmg  → release/Stockage.app, release/Stockage-1.0.0-macOS.dmg
+# macOS : .app universelle + .dmg  → release/Stockage.app, release/Stockage-1.0.0-macOS.dmg,
+#         release/Stockage-macOS.dmg (nom stable utilisé par les liens de téléchargement)
 bash scripts/build_macos.sh
 
 # macOS signé Developer ID + notarié (certificat dans le trousseau ; non testé sans certificat)
@@ -169,7 +191,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 # (onglet Actions → Build Windows installer → Run workflow)
 ```
 
-`packaging/Stockage.spec` (PyInstaller) embarque `dist/` (interface compilée) ; en mode empaqueté, les données sont stockées dans `~/Library/Application Support/Stockage` (macOS) ou `%LOCALAPPDATA%\Stockage` (Windows).
+`packaging/Stockage.spec` (PyInstaller) embarque `dist/` (interface compilée) ; en mode empaqueté, les données sont stockées dans `~/Library/Application Support/Stockage` (macOS) ou `%LOCALAPPDATA%\Stockage` (Windows). Le script macOS et le workflow Windows publient aussi un nom stable (`Stockage-macOS.dmg`, `Stockage-Windows.exe`) en plus du fichier versionné : c'est lui qu'utilisent les liens de téléchargement directs du README et le script `install_macos.sh`.
 
 ### Développement frontend
 
@@ -180,7 +202,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 ```
 launcher.py              point d'entrée de l'application empaquetée
 packaging/               Stockage.spec (PyInstaller), Stockage.iss (Inno Setup), icônes
-scripts/                 build_macos.sh, build_windows.ps1
+scripts/                 build_macos.sh, install_macos.sh, build_windows.ps1
 server/
   server.py              serveur HTTP local (127.0.0.1), API JSON, frontend statique
   scanner.py             analyse du système de fichiers, unités reprenables, pause/reprise
