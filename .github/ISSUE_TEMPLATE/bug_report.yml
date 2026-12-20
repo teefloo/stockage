@@ -1,0 +1,50 @@
+name: Signaler un bug
+description: Signaler un comportement inattendu ou un plantage
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de votre signalement. N'indiquez jamais de chemin personnel sensible ou de secret.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Système
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows 11
+        - Windows 10
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de Stockage
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir l'onglet ...
+        2. Cliquer sur ...
+        3. Observer ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages ou captures (optionnel)
+      description: Brouillon de journal, message d'erreur, capture d'écran.
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Faille de sécurité
+    url: https://github.com/teefloo/stockage/security/advisories/new
+    about: Signaler une vulnérabilité en privé (ne pas ouvrir d'issue publique).
+  - name: Dernière version
+    url: https://github.com/teefloo/stockage/releases/latest
+    about: Télécharger l'installateur macOS ou Windows.

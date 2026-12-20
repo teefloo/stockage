@@ -1,7 +1,9 @@
 ; Inno Setup script for Stockage (Windows installer, per-user, no admin rights).
 ; Build after PyInstaller produced release\Stockage\Stockage.exe (see scripts\build_windows.ps1).
 #define MyAppName "Stockage"
-#define MyAppVersion "1.0.0"
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0.0"
+#endif
 #define MyAppPublisher "Stockage"
 #define MyAppExeName "Stockage.exe"
 

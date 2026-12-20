@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Stockage — audit et nettoyage local du stockage">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1322"/>
+      <stop offset="0.55" stop-color="#0d1a2e"/>
+      <stop offset="1" stop-color="#091425"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0a84ff" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#0a84ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#30d158" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a8ccff"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035"/>
+    </pattern>
+    <clipPath id="round"><rect width="1280" height="420" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1280" height="420" fill="url(#bg)"/>
+    <rect width="1280" height="420" fill="url(#grid)"/>
+    <circle cx="1120" cy="10" r="340" fill="url(#glow1)"/>
+    <circle cx="120" cy="440" r="300" fill="url(#glow2)"/>
+
+    <!-- Accroche -->
+    <rect x="72" y="66" width="372" height="40" rx="20" fill="#0f2540" stroke="#1e4470"/>
+    <circle cx="98" cy="86" r="5" fill="#30d158"/>
+    <text x="114" y="91" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#8cc6ff">100 % local · hors ligne · macOS &amp; Windows</text>
+
+    <!-- Titre -->
+    <text x="70" y="208" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="94" font-weight="800" letter-spacing="-2" fill="url(#title)">Stockage</text>
+
+    <!-- Sous-titre -->
+    <text x="72" y="260" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="25" font-weight="500" fill="#c6d3e6">Comprenez ce qui occupe votre disque.</text>
+    <text x="72" y="294" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="25" font-weight="500" fill="#c6d3e6">Nettoyez <tspan fill="#4ade80" font-weight="700">sans risque.</tspan></text>
+
+    <!-- 5 niveaux -->
+    <g font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">
+      <rect x="72" y="333" width="128" height="34" rx="17" fill="#30d158" fill-opacity="0.14" stroke="#30d158" stroke-opacity="0.45"/>
+      <text x="136" y="355" fill="#4ade80">Recommandé</text>
+      <rect x="208" y="333" width="214" height="34" rx="17" fill="#0a84ff" fill-opacity="0.14" stroke="#0a84ff" stroke-opacity="0.45"/>
+      <text x="315" y="355" fill="#6cb6ff">Potentiellement inutile</text>
+      <rect x="430" y="333" width="112" height="34" rx="17" fill="#ff9f0a" fill-opacity="0.14" stroke="#ff9f0a" stroke-opacity="0.45"/>
+      <text x="486" y="355" fill="#ffb84d">À vérifier</text>
+      <rect x="550" y="333" width="126" height="34" rx="17" fill="#ff453a" fill-opacity="0.14" stroke="#ff453a" stroke-opacity="0.45"/>
+      <text x="613" y="355" fill="#ff7b72">À conserver</text>
+      <rect x="684" y="333" width="126" height="34" rx="17" fill="#8e8e93" fill-opacity="0.14" stroke="#8e8e93" stroke-opacity="0.45"/>
+      <text x="747" y="355" fill="#c7c7cc">Indéterminé</text>
+    </g>
+
+    <!-- Carte aperçu -->
+    <rect x="878" y="64" width="330" height="292" rx="24" fill="#0b1628" fill-opacity="0.92" stroke="#1d3352"/>
+    <text x="906" y="106" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#e6eefb">Répartition par niveau</text>
+    <text x="906" y="128" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#7f93ad">5 couleurs, 5 décisions claires</text>
+
+    <g font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#b9c7da">
+      <text x="906" y="166">Recommandé</text>
+      <rect x="906" y="174" width="274" height="8" rx="4" fill="#172740"/>
+      <rect x="906" y="174" width="82" height="8" rx="4" fill="#30d158"/>
+
+      <text x="906" y="204">Potentiellement inutile</text>
+      <rect x="906" y="212" width="274" height="8" rx="4" fill="#172740"/>
+      <rect x="906" y="212" width="170" height="8" rx="4" fill="#0a84ff"/>
+
+      <text x="906" y="242">À vérifier</text>
+      <rect x="906" y="250" width="274" height="8" rx="4" fill="#172740"/>
+      <rect x="906" y="250" width="60" height="8" rx="4" fill="#ff9f0a"/>
+
+      <text x="906" y="280">À conserver</text>
+      <rect x="906" y="288" width="274" height="8" rx="4" fill="#172740"/>
+      <rect x="906" y="288" width="150" height="8" rx="4" fill="#ff453a"/>
+
+      <text x="906" y="318">Indéterminé</text>
+      <rect x="906" y="326" width="274" height="8" rx="4" fill="#172740"/>
+      <rect x="906" y="326" width="22" height="8" rx="4" fill="#8e8e93"/>
+    </g>
+  </g>
+</svg>

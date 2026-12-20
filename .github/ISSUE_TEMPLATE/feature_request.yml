@@ -1,0 +1,32 @@
+name: Proposer une amélioration
+description: Suggérer une fonctionnalité ou une amélioration
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème ou besoin
+      description: Que cherchez-vous à faire que Stockage ne permet pas encore ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+    validations:
+      required: false
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principes du projet
+      options:
+        - label: La proposition reste 100 % locale et hors ligne
+          required: true
+        - label: Aucune suppression automatique sans confirmation explicite
+          required: true

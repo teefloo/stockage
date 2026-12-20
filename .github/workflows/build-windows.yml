@@ -1,0 +1,118 @@
+name: Build Windows installer
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de release existant auquel joindre l'installateur (optionnel)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Installateur Windows
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lire la version
+        id: meta
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = ""
+          if ($env:EVENT_NAME -eq "release" -and $env:RELEASE_TAG) { $tag = $env:RELEASE_TAG }
+          elseif ($env:INPUT_TAG) { $tag = $env:INPUT_TAG }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $version / Release: $tag"
+
+      - name: Installer les dépendances de l'interface
+        run: npm install --no-audit --no-fund
+
+      - name: Installer Inno Setup 6
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 (ISCC.exe) est introuvable." }
+
+      - name: Construire l'installateur
+        shell: pwsh
+        run: ./scripts/build_windows.ps1 -Version "${{ steps.meta.outputs.version }}"
+
+      - name: Tester l'application empaquetée
+        shell: pwsh
+        run: |
+          $env:STORAGE_AUDIT_NO_BROWSER = "1"
+          $env:STORAGE_AUDIT_DATA = Join-Path $env:RUNNER_TEMP "stockage-smoke-data"
+          $env:STORAGE_AUDIT_PORT = "8799"
+          $base = "http://127.0.0.1:8799"
+          $exe = Join-Path $PWD "release\Stockage\Stockage.exe"
+          $proc = Start-Process -FilePath $exe -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Milliseconds 500
+            try {
+              $health = Invoke-RestMethod -Uri "$base/api/health" -TimeoutSec 2
+              if ($health.ok) { $ok = $true; break }
+            } catch { }
+          }
+          if (-not $ok) {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+            throw "L'application empaquetée ne répond pas sur $base"
+          }
+          $session = Invoke-RestMethod -Uri "$base/api/session"
+          $headers = @{ "X-Audit-Token" = $session.token; "Origin" = $base }
+          Invoke-RestMethod -Method Post -Uri "$base/api/shutdown" -Headers $headers -ContentType "application/json" -Body "{}" | Out-Null
+          Start-Sleep -Seconds 1
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+          Write-Host "Application empaquetée : démarrage et arrêt OK"
+
+      - name: Vérifier l'installateur
+        shell: pwsh
+        run: |
+          $installer = "release\Stockage-Setup-${{ steps.meta.outputs.version }}.exe"
+          if (-not (Test-Path $installer)) { throw "Installateur introuvable : $installer" }
+          Get-Item $installer | Format-List Name, Length
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stockage-Setup-windows
+          path: release/Stockage-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Joindre l'installateur à la release
+        if: steps.meta.outputs.tag != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $installer = "release\Stockage-Setup-${{ steps.meta.outputs.version }}.exe"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { throw "Release introuvable : $tag" }
+          gh release upload $tag $installer --clobber
