@@ -1,21 +1,29 @@
 STOCKAGE — INSTALLATION ET PREMIER LANCEMENT SUR macOS
 ======================================================
 
-Stockage n'est pas notarié par Apple (pas de certificat Apple Developer
-payant). Au premier lancement, macOS 15 et plus récents affichent :
-  « Stockage.app ne s'ouvre pas »
-  (en anglais : « Stockage.app Not Opened »)
-avec les boutons « Terminé » et « Placer dans la corbeille ».
+Stockage n'est pas notarié par Apple (pas de compte Apple Developer
+payant). Deux façons d'installer.
 
-OPTION 1 — TERMINAL, EN UNE COMMANDE (LE PLUS SIMPLE)
+OPTION 1 — TERMINAL, EN UNE COMMANDE (LE PLUS SIMPLE, SANS RÉGLAGES À L'INSTALLATION)
 
 1. Ouvrez Terminal (Applications > Utilitaires > Terminal).
 2. Collez cette ligne, puis appuyez sur Entrée :
    curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash
-3. Stockage est installé dans Applications et s'ouvre. Vous pouvez
-   ensuite éjecter l'image disque et supprimer le fichier .dmg.
+3. Stockage est installé dans Applications (ou dans ~/Applications si
+   ce dossier n'est pas modifiable) et s'ouvre. Vous pouvez ensuite
+   éjecter l'image disque et supprimer le fichier .dmg.
 
-OPTION 2 — AVEC LA SOURIS
+Sur macOS 26.4 et plus récents, Terminal peut afficher un avertissement
+au moment du collage (« Logiciel malveillant potentiel, collage bloqué ») :
+cliquez sur « Coller quand même ». Il est affiché aux personnes qui
+utilisent rarement Terminal, quelle que soit la commande.
+Lors d'une mise à jour, si macOS refuse de remplacer l'ancienne version
+(notification « Terminal a été empêché de modifier des apps » ou autre
+application de terminal) : ouvrez Réglages Système > Confidentialité et
+sécurité > Gestion des applications, activez votre application de
+terminal, quittez-la puis rouvrez-la, et relancez la commande.
+
+OPTION 2 — AVEC LA SOURIS (L'ÉTAPE RÉGLAGES EST OBLIGATOIRE)
 
 1. Glissez Stockage.app dans le dossier Applications.
 2. Ouvrez Stockage depuis Applications.
@@ -33,6 +41,9 @@ la tentative d'ouverture. S'il n'apparaît pas, double-cliquez à nouveau
 sur Stockage, puis retournez dans Réglages Système.
 
 Sur macOS 14 et antérieurs : clic droit sur Stockage > Ouvrir > Ouvrir.
+
+Cette étape disparaîtrait avec une application notariée par Apple
+(compte Apple Developer payant).
 
 Autre solution si Stockage.app est déjà dans Applications :
   xattr -dr com.apple.quarantine /Applications/Stockage.app

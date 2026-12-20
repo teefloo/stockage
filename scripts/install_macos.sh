@@ -3,24 +3,32 @@
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash
 # Optional environment variables (for testing or custom installs):
-#   STOCKAGE_APP_DIR   target folder (default: /Applications)
+#   STOCKAGE_APP_DIR   target folder (default: /Applications, or ~/Applications if not writable)
 #   STOCKAGE_NO_OPEN=1 do not launch the app at the end
 set -euo pipefail
 
 REPO="teefloo/stockage"
-APP_DIR="${STOCKAGE_APP_DIR:-/Applications}"
 DMG_URL="https://github.com/${REPO}/releases/latest/download/Stockage-macOS.dmg"
-TARGET="${APP_DIR}/Stockage.app"
 
 if [ "$(uname -s)" != "Darwin" ]; then
   echo "Ce script ne fonctionne que sur macOS." >&2
   exit 1
 fi
 
+if [ -n "${STOCKAGE_APP_DIR:-}" ]; then
+  APP_DIR="$STOCKAGE_APP_DIR"
+elif [ -d /Applications ] && [ -w /Applications ]; then
+  APP_DIR="/Applications"
+else
+  APP_DIR="${HOME}/Applications"
+  mkdir -p "$APP_DIR"
+  echo "==> Le dossier /Applications n'est pas modifiable : installation dans ${APP_DIR} (sans mot de passe)."
+fi
 if [ ! -d "$APP_DIR" ] || [ ! -w "$APP_DIR" ]; then
-  echo "Impossible d'écrire dans ${APP_DIR}. Copiez Stockage.app dans Applications à la main." >&2
+  echo "Impossible d'écrire dans ${APP_DIR}. Vérifiez les droits de ce dossier, puis relancez la commande." >&2
   exit 1
 fi
+TARGET="${APP_DIR}/Stockage.app"
 
 TMP_DIR="$(mktemp -d)"
 MOUNT_POINT="${TMP_DIR}/dmg"
@@ -70,8 +78,22 @@ if pgrep -f "${TARGET}/Contents/MacOS/Stockage" >/dev/null 2>&1; then
 fi
 
 echo "==> Installation dans ${APP_DIR}..."
-rm -rf "$TARGET"
-ditto "$MOUNT_POINT/Stockage.app" "$TARGET"
+if [ -e "$TARGET" ] && ! rm -rf "$TARGET" 2>/dev/null; then
+  cat >&2 <<EOF
+macOS a refusé de remplacer ${TARGET}.
+Cause la plus fréquente : l'autorisation « Gestion des applications ».
+Cliquez sur « Autoriser » dans la notification, ou ouvrez :
+  Réglages Système > Confidentialité et sécurité > Gestion des applications
+Activez votre application de terminal (Terminal, iTerm, etc.), quittez-la puis rouvrez-la, et relancez cette commande.
+Autre solution : supprimez Stockage.app dans le Finder, puis relancez cette commande.
+EOF
+  exit 1
+fi
+if ! ditto "$MOUNT_POINT/Stockage.app" "$TARGET" 2>/dev/null; then
+  echo "La copie de Stockage.app vers ${APP_DIR} a échoué. Vérifiez l'espace disque et les droits, puis relancez la commande." >&2
+  exit 1
+fi
+# curl ne pose pas d'attribut de quarantaine ; on le retire s'il existe.
 xattr -dr com.apple.quarantine "$TARGET" >/dev/null 2>&1 || true
 
 echo "==> Nettoyage..."

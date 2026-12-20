@@ -9,6 +9,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respe
 
 - Script de publication macOS (`scripts/publish_macos.sh`) : construit le DMG, crée la release GitHub si besoin et joint les deux fichiers macOS (`Stockage-<version>-macOS.dmg` et `Stockage-macOS.dmg`).
 
+### Modifié
+
+- Installation macOS (`scripts/install_macos.sh`) : repli vers `~/Applications` si `Applications` n'est pas modifiable ; messages clairs si macOS refuse de remplacer une version existante (souvent l'autorisation Gestion des applications : quitter puis rouvrir l'application de terminal) ou si la copie échoue.
+- Documentation macOS (README et note du DMG) : la commande Terminal est présentée comme le seul moyen d'installer sans ouvrir les Réglages ; ajout de l'avertissement de collage de Terminal (macOS 26.4+) et de la limite liée à la notarisation Apple.
+
 ## [1.0.0] - 2026-12-19
 
 ### Ajouté

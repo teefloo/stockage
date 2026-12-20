@@ -54,9 +54,7 @@ Ces liens pointent toujours vers la dernière version. Les fichiers versionnés 
 
 ### macOS (Apple Silicon + Intel)
 
-Deux méthodes. La première demande une seule ligne à coller.
-
-**Option 1 — Terminal, en une commande (le plus rapide)**
+**Option 1 — Terminal, en une commande (sans ouvrir les Réglages pour une première installation)**
 
 Ouvrir **Terminal** (Applications → Utilitaires → Terminal), coller cette ligne et appuyer sur Entrée :
 
@@ -64,9 +62,9 @@ Ouvrir **Terminal** (Applications → Utilitaires → Terminal), coller cette li
 curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash
 ```
 
-Le script télécharge la dernière version, installe Stockage dans Applications, retire l'avertissement de macOS et ouvre l'application. Son contenu est lisible dans [scripts/install_macos.sh](scripts/install_macos.sh).
+Le script télécharge la dernière version, installe Stockage dans Applications (ou dans `~/Applications` si Applications n'est pas modifiable), retire l'avertissement de macOS et ouvre l'application. Son contenu est lisible dans [scripts/install_macos.sh](scripts/install_macos.sh). Sur macOS 26.4 et plus récents, Terminal peut demander confirmation au moment du collage (« Logiciel malveillant potentiel, collage bloqué ») : cliquer sur **Coller quand même**. Lors d'une mise à jour, macOS peut demander d'autoriser l'application de terminal dans **Confidentialité et sécurité → Gestion des applications**, puis de la quitter et de la rouvrir ; le script affiche la marche à suivre si le remplacement est refusé.
 
-**Option 2 — avec la souris**
+**Option 2 — avec la souris (l'étape Réglages est obligatoire)**
 
 L'application n'est pas notariée par Apple (pas de certificat Developer ID). Sur macOS 15 et plus récents, le clic droit → Ouvrir ne suffit plus : au premier lancement, macOS affiche « Stockage.app ne s'ouvre pas » avec les boutons « Terminé » et « Placer dans la corbeille ». Faire alors :
 
@@ -82,7 +80,9 @@ Le bouton **Ouvrir quand même** reste disponible environ une heure après la te
 
 Sur macOS 14 et antérieurs : clic droit sur Stockage → **Ouvrir** → **Ouvrir**.
 
-Autre solution, dans le Terminal : `xattr -dr com.apple.quarantine /Applications/Stockage.app`. Le fichier `LISEZ-MOI - Ouvrir Stockage.txt` placé dans l'image disque rappelle ces étapes.
+Autre solution si Stockage.app est déjà dans Applications : `xattr -dr com.apple.quarantine /Applications/Stockage.app`.
+
+Supprimer cette étape pour le téléchargement par navigateur demande une application signée avec un compte Apple Developer payant (99 $/an) puis notariée par Apple. Sans ce compte, la commande Terminal de l'option 1 est le moyen le plus simple d'installer Stockage sans ouvrir les Réglages. Le fichier `LISEZ-MOI - Ouvrir Stockage.txt` placé dans l'image disque rappelle ces étapes.
 
 ### Windows (64 bits)
 
@@ -146,7 +146,7 @@ Les entrées et volumes ayant augmenté entre les deux mesures (+0,6 % d'entrée
 
 - **Windows** : l'installateur est construit et testé automatiquement par GitHub Actions (démarrage et arrêt de l'application empaquetée), mais le parcours complet (scan, désinstallation native, corbeille applicative, tailles logiques, installateur Inno Setup) reste à valider sur une machine Windows réelle. Sur Windows, `st_size` peut différer de l'espace disque réel pour les fichiers compressés ou creux.
 - **macOS Intel** : l'application est universelle (`x86_64` + `arm64`) et la tranche `x86_64` démarre sous Rosetta 2 ; elle n'a pas été testée sur un Mac Intel réel.
-- **Signature** : application macOS signée ad hoc (non notariée), installateur Windows non signé → avertissement Gatekeeper / SmartScreen au premier lancement. Sur macOS 15 et plus récents, passer par **Confidentialité et sécurité → Ouvrir quand même**. Supprimer complètement cet avertissement pour tous les utilisateurs demande un compte Apple Developer payant et une notarisation (le script `scripts/build_macos.sh` tente cette signature et cette notarisation si un certificat Developer ID et un profil `notarytool` sont présents, mais ce chemin n'a pas pu être testé sans certificat).
+- **Signature** : application macOS signée ad hoc (non notariée), installateur Windows non signé → avertissement Gatekeeper / SmartScreen au premier lancement. Sur macOS 15 et plus récents, un téléchargement par navigateur passe obligatoirement par **Confidentialité et sécurité → Ouvrir quand même** ; la commande Terminal de l'installation évite cette étape. Supprimer l'étape Réglages pour tous les utilisateurs demande un compte Apple Developer payant (99 $/an) et une notarisation (le script `scripts/build_macos.sh` signe et notarise si un certificat Developer ID et un profil `notarytool` sont présents, mais ce chemin n'a pas pu être testé sans certificat).
 - Clones APFS et déduplication NTFS non détectés.
 - Contenu de `~/.Trash`, Mail/Messages et zones TCC non indexé.
 - Sur Windows, la corbeille applicative conserve les fichiers (restaurables) jusqu'à purge explicite depuis le Journal.
