@@ -51,7 +51,18 @@ Les installateurs sont sur la page **[Releases](../../releases/latest)**.
 2. Ouvrir l'image et glisser **Stockage.app** dans le dossier **Applications**.
 3. Double-cliquer sur **Stockage** : le navigateur par défaut s'ouvre sur l'application.
 
-L'application n'est pas notariée par Apple (pas de certificat Developer ID). Au premier lancement, faire un **clic droit → Ouvrir** (ou Réglages Système → Confidentialité et sécurité → « Ouvrir quand même »). Les versions suivantes du même chemin ne redemandent pas.
+L'application n'est pas notariée par Apple (pas de certificat Developer ID). Depuis macOS 15 (Sequoia), le clic droit → Ouvrir ne suffit plus : au premier lancement, macOS affiche « Stockage.app ne s'ouvre pas » avec les boutons « Terminé » et « Placer dans la corbeille ».
+
+1. Cliquer sur **Terminé**. Ne pas déplacer l'application dans la corbeille.
+2. Ouvrir **Réglages Système → Confidentialité et sécurité** et défiler jusqu'à la section **Sécurité**.
+3. Cliquer sur **Ouvrir quand même** à côté de Stockage, puis confirmer avec Touch ID ou le mot de passe du Mac.
+4. Cliquer sur **Ouvrir** dans la boîte de dialogue qui s'affiche.
+
+Le bouton **Ouvrir quand même** reste disponible environ une heure après la tentative d'ouverture. S'il n'apparaît pas, double-cliquer à nouveau sur Stockage, puis retourner dans Réglages Système. Ensuite, l'application s'ouvre normalement par double-clic.
+
+Autre solution, dans le Terminal : `xattr -dr com.apple.quarantine /Applications/Stockage.app`.
+
+Sur macOS 14 et antérieurs : clic droit sur Stockage → **Ouvrir** → **Ouvrir**. Le fichier `LISEZ-MOI - Ouvrir Stockage.txt` placé dans l'image disque rappelle ces étapes.
 
 ### Windows (64 bits)
 
@@ -115,7 +126,7 @@ Les entrées et volumes ayant augmenté entre les deux mesures (+0,6 % d'entrée
 
 - **Windows** : l'installateur est construit et testé automatiquement par GitHub Actions (démarrage et arrêt de l'application empaquetée), mais le parcours complet (scan, désinstallation native, corbeille applicative, tailles logiques, installateur Inno Setup) reste à valider sur une machine Windows réelle. Sur Windows, `st_size` peut différer de l'espace disque réel pour les fichiers compressés ou creux.
 - **macOS Intel** : l'application est universelle (`x86_64` + `arm64`) et la tranche `x86_64` démarre sous Rosetta 2 ; elle n'a pas été testée sur un Mac Intel réel.
-- **Signature** : application macOS signée ad hoc (non notariée), installateur Windows non signé → avertissement Gatekeeper / SmartScreen au premier lancement.
+- **Signature** : application macOS signée ad hoc (non notariée), installateur Windows non signé → avertissement Gatekeeper / SmartScreen au premier lancement. Sur macOS 15 et plus récents, passer par **Confidentialité et sécurité → Ouvrir quand même**. Supprimer complètement cet avertissement pour tous les utilisateurs demande un compte Apple Developer payant et une notarisation (le script `scripts/build_macos.sh` la fait automatiquement si un certificat Developer ID et un profil `notarytool` sont présents).
 - Clones APFS et déduplication NTFS non détectés.
 - Contenu de `~/.Trash`, Mail/Messages et zones TCC non indexé.
 - Sur Windows, la corbeille applicative conserve les fichiers (restaurables) jusqu'à purge explicite depuis le Journal.
@@ -144,6 +155,10 @@ Le selftest couvre : règles, périmètre et 5 niveaux ; cohérence de l'index r
 ```sh
 # macOS : .app universelle + .dmg  → release/Stockage.app, release/Stockage-1.0.0-macOS.dmg
 bash scripts/build_macos.sh
+
+# macOS signé Developer ID + notarié (certificat dans le trousseau)
+xcrun notarytool store-credentials stockage   # une fois : identifiant Apple, Team ID, mot de passe d'application
+STOCKAGE_NOTARY_PROFILE=stockage bash scripts/build_macos.sh
 
 # Windows (sur une machine Windows avec Node, Python et Inno Setup 6)
 # → release\Stockage-Setup-1.0.0.exe
