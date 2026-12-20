@@ -177,9 +177,16 @@ Le selftest couvre : règles, périmètre et 5 niveaux ; cohérence de l'index r
 #         release/Stockage-macOS.dmg (nom stable utilisé par les liens de téléchargement)
 bash scripts/build_macos.sh
 
+# macOS : construire le DMG et publier la release GitHub (gh auth login requis)
+# → crée la release v<version> si besoin et joint les deux fichiers macOS
+bash scripts/publish_macos.sh
+
+# macOS : publier sans reconstruire (DMG déjà présents dans release/)
+STOCKAGE_SKIP_BUILD=1 bash scripts/publish_macos.sh
+
 # macOS signé Developer ID + notarié (certificat dans le trousseau ; non testé sans certificat)
 xcrun notarytool store-credentials stockage   # une fois : identifiant Apple, Team ID, mot de passe d'application
-STOCKAGE_NOTARY_PROFILE=stockage bash scripts/build_macos.sh
+STOCKAGE_NOTARY_PROFILE=stockage bash scripts/publish_macos.sh
 
 # Windows (sur une machine Windows avec Node, Python et Inno Setup 6)
 # → release\Stockage-Setup-1.0.0.exe
@@ -189,7 +196,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 # (onglet Actions → Build Windows installer → Run workflow)
 ```
 
-`packaging/Stockage.spec` (PyInstaller) embarque `dist/` (interface compilée) ; en mode empaqueté, les données sont stockées dans `~/Library/Application Support/Stockage` (macOS) ou `%LOCALAPPDATA%\Stockage` (Windows). Le script macOS crée aussi `release/Stockage-macOS.dmg` et le workflow Windows joint `Stockage-Windows.exe` à la release : ces noms stables servent aux liens de téléchargement directs du README et au script `install_macos.sh`. La liste des étapes de publication est dans [CONTRIBUTING.md](CONTRIBUTING.md#publier-une-version).
+`packaging/Stockage.spec` (PyInstaller) embarque `dist/` (interface compilée) ; en mode empaqueté, les données sont stockées dans `~/Library/Application Support/Stockage` (macOS) ou `%LOCALAPPDATA%\Stockage` (Windows). `scripts/build_macos.sh` crée aussi `release/Stockage-macOS.dmg` et `scripts/publish_macos.sh` joint automatiquement les deux fichiers macOS à la release GitHub ; le workflow Windows joint `Stockage-Windows.exe` à la release. Ces noms stables servent aux liens de téléchargement directs du README et au script `install_macos.sh`. La liste des étapes de publication est dans [CONTRIBUTING.md](CONTRIBUTING.md#publier-une-version).
 
 ### Développement frontend
 
@@ -200,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 ```
 launcher.py              point d'entrée de l'application empaquetée
 packaging/               Stockage.spec (PyInstaller), Stockage.iss (Inno Setup), icônes
-scripts/                 build_macos.sh, install_macos.sh, build_windows.ps1
+scripts/                 build_macos.sh, publish_macos.sh, install_macos.sh, build_windows.ps1
 server/
   server.py              serveur HTTP local (127.0.0.1), API JSON, frontend statique
   scanner.py             analyse du système de fichiers, unités reprenables, pause/reprise

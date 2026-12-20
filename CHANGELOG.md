@@ -3,6 +3,12 @@
 Toutes les versions notables de Stockage sont listées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- Script de publication macOS (`scripts/publish_macos.sh`) : construit le DMG, crée la release GitHub si besoin et joint les deux fichiers macOS (`Stockage-<version>-macOS.dmg` et `Stockage-macOS.dmg`).
+
 ## [1.0.0] - 2026-12-19
 
 ### Ajouté

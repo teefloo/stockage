@@ -42,10 +42,16 @@ Ajoutez un test dans `server/selftest.py` pour chaque règle de classement ou pr
 ## Publier une version
 
 1. Mettre à jour le numéro de version dans `package.json` et compléter [CHANGELOG.md](CHANGELOG.md).
-2. Construire les installateurs :
-   - macOS : `bash scripts/build_macos.sh` produit `release/Stockage-<version>-macOS.dmg` et `release/Stockage-macOS.dmg`.
-   - Windows : lancer le workflow **Build Windows installer** (onglet Actions → Run workflow, champ `tag`) ; il joint `Stockage-Setup-<version>.exe` et `Stockage-Windows.exe` à la release.
-3. Créer la release GitHub avec le tag `v<version>` et y joindre les deux fichiers macOS (`Stockage-<version>-macOS.dmg` et `Stockage-macOS.dmg`).
+2. Valider et pousser les modifications sur `main`.
+3. Sur macOS, avec [GitHub CLI](https://cli.github.com) connecté (`gh auth login`), lancer :
+
+   ```sh
+   bash scripts/publish_macos.sh
+   ```
+
+   Le script construit l'application et le DMG, crée la release `v<version>` si elle n'existe pas (notes générées par GitHub ; pour des notes rédigées : `STOCKAGE_NOTES_FILE=notes.md bash scripts/publish_macos.sh`), joint `Stockage-<version>-macOS.dmg` et `Stockage-macOS.dmg`, puis vérifie que les deux noms sont présents sur la release. Si l'envoi échoue, relancer avec `STOCKAGE_SKIP_BUILD=1` pour réutiliser le DMG déjà construit : un brouillon laissé par la première tentative est complété puis publié.
+
+   La création de la release déclenche le workflow **Build Windows installer**, qui joint `Stockage-Setup-<version>.exe` et `Stockage-Windows.exe` (quelques minutes). Pour joindre les fichiers Windows à une release déjà publiée : onglet Actions → **Build Windows installer** → Run workflow, champ `tag`.
 4. Vérifier que ces deux liens répondent :
    - `https://github.com/teefloo/stockage/releases/latest/download/Stockage-macOS.dmg`
    - `https://github.com/teefloo/stockage/releases/latest/download/Stockage-Windows.exe`
