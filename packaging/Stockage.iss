@@ -2,7 +2,7 @@
 ; Build after PyInstaller produced release\Stockage\Stockage.exe (see scripts\build_windows.ps1).
 #define MyAppName "Stockage"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.1.0"
 #endif
 #define MyAppPublisher "Stockage"
 #define MyAppExeName "Stockage.exe"

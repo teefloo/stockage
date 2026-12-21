@@ -13,7 +13,7 @@ SERVER = os.path.join(ROOT, "server")
 DIST = os.path.join(ROOT, "dist")
 ASSETS = os.path.join(ROOT, "packaging", "assets")
 ARCH = os.environ.get("STOCKAGE_ARCH", "universal2" if sys.platform == "darwin" else None)
-VERSION = os.environ.get("STOCKAGE_VERSION", "1.0.0")
+VERSION = os.environ.get("STOCKAGE_VERSION", "1.1.0")
 
 datas = [(DIST, "dist"), (os.path.join(ROOT, "package.json"), ".")]
 hiddenimports = [

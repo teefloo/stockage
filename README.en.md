@@ -199,7 +199,7 @@ bash scripts/build_macos.sh
 bash scripts/publish_macos.sh
 
 # Windows (on a Windows machine with Node, Python and Inno Setup 6)
-# → release\Stockage-Setup-1.0.0.exe
+# → release\Stockage-Setup-1.1.0.exe
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 ```
 

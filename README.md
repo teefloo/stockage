@@ -214,7 +214,7 @@ xcrun notarytool store-credentials stockage   # une fois : identifiant Apple, Te
 STOCKAGE_NOTARY_PROFILE=stockage bash scripts/publish_macos.sh
 
 # Windows (sur une machine Windows avec Node, Python et Inno Setup 6)
-# → release\Stockage-Setup-1.0.0.exe
+# → release\Stockage-Setup-1.1.0.exe
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 
 # Windows via GitHub Actions : publier une release ou lancer le workflow manuellement

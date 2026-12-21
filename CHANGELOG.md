@@ -3,7 +3,9 @@
 Toutes les versions notables de Stockage sont listées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.1.0] - 2026-12-21
+
+Cette version est publiée avec les deux installateurs : `Stockage-1.1.0-macOS.dmg` (et son lien stable `Stockage-macOS.dmg`) et `Stockage-Setup-1.1.0.exe` (et son lien stable `Stockage-Windows.exe`).
 
 ### Ajouté
 
@@ -26,6 +28,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respe
 
 - Les fenêtres d'autorisation macOS réelles et le redémarrage automatique après activation de l'Accès complet au disque n'ont pas pu être testés automatiquement depuis l'environnement de développement ; la logique est couverte par les tests sur dossiers temporaires et par des réponses GitHub simulées.
 - La vérification des mises à jour a besoin d'Internet ; hors ligne, elle affiche un message clair et le reste de l'application continue de fonctionner.
+
+[1.1.0]: https://github.com/teefloo/stockage/releases/tag/v1.1.0
 
 ## [1.0.0] - 2026-12-19
 
