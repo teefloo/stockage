@@ -63,6 +63,10 @@
     .btn svg { flex: none; }
     .fine { font-size: 12.5px; color: #8e9bb4; margin: 14px 0 0; }
     .fine b { color: #c8d0e0; font-weight: 600; }
+    .eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .ver-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 99px; border: 1px solid rgba(185, 200, 255, .34); background: rgba(185, 200, 255, .1); color: #d3dcf7; font-size: 12px; font-weight: 600; letter-spacing: .005em; transition: background-color .14s, border-color .14s; }
+    .ver-pill:hover { text-decoration: none; background: rgba(185, 200, 255, .2); border-color: rgba(185, 200, 255, .55); color: #fff; }
+    .ver-dot { width: 6px; height: 6px; border-radius: 50%; background: #6ee7a8; box-shadow: 0 0 0 3px rgba(110, 231, 168, .18); flex: none; }
 
     .cmd { margin-top: 26px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; max-width: 100%; }
     .cmd pre { margin: 0; font-family: var(--mono); font-size: 10.8px; line-height: 1.55; color: #dfe6f5; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; min-width: 0; user-select: all; }
@@ -156,6 +160,21 @@
     .os pre { margin: 2px 0 0; background: var(--night); color: #e7ecf7; border-radius: 11px; padding: 12px 13px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
     .os .small { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
 
+    /* Release */
+    .release { padding: 34px 0 0; scroll-margin-top: 16px; }
+    .rel-card { position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px 26px 24px; display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 18px 38px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 14px 34px -26px rgba(16, 24, 40, .32); }
+    .rel-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 99px; background: #e9f5ee; border: 1px solid rgba(24, 121, 78, .22); color: #145c3b; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .rel-dot { width: 6px; height: 6px; border-radius: 50%; background: #1f9d63; flex: none; }
+    .rel-ver { font-family: var(--serif); font-size: 46px; line-height: 1; letter-spacing: -.01em; margin: 12px 0 0; color: var(--ink); }
+    .rel-date { font-size: 12.5px; color: var(--ink-3); margin: 7px 0 0; }
+    .rel-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 13px; font-weight: 650; }
+    .rel-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+    .rel-list li { position: relative; padding-left: 15px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .rel-list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+    .rel-list b { display: block; color: var(--ink); font-weight: 650; }
+    @media (max-width: 900px) { .rel-list { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .rel-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; } .rel-ver { font-size: 40px; } }
+
     footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 40px; }
     .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 13px; color: var(--ink-3); }
     .foot .brand-dark { display: flex; align-items: center; gap: 8px; font-weight: 650; color: var(--ink); font-size: 14px; }
@@ -186,7 +205,10 @@
     <div class="hero" id="top">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow">Audit local · hors ligne · gratuit</div>
+          <div class="eyebrow-row">
+            <div class="eyebrow">Audit local · hors ligne · gratuit</div>
+            <a class="ver-pill" href="#nouveautes"><span class="ver-dot" aria-hidden="true"></span>Version 1.1.0 · voir les nouveautés</a>
+          </div>
           <h1>Votre disque, <em>en clair.</em></h1>
           <p class="lede">Ce qui occupe votre espace. Ce que vous pouvez libérer sans risque. Rien qui parte sans votre accord, rien qui quitte votre ordinateur.</p>
           <div class="cta">
@@ -230,6 +252,26 @@
   </header>
 
   <main>
+    <section id="nouveautes" class="wrap release" aria-label="Dernière version publiée">
+      <div class="rel-card">
+        <div class="rel-head">
+          <span class="rel-badge"><span class="rel-dot" aria-hidden="true"></span>Dernière version</span>
+          <p class="rel-ver">1.1.0</p>
+          <p class="rel-date">Publiée le 21 décembre 2026</p>
+          <a class="rel-link" href="https://github.com/teefloo/stockage/releases/tag/v1.1.0" aria-label="Notes de version 1.1.0 sur GitHub">Notes de version <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="rel-what">
+          <div class="kicker">Nouveau dans la 1.1.0</div>
+          <ul class="rel-list">
+            <li><b>Autorisations macOS en une fois</b>Bureau, Documents, Téléchargements, volumes externes et corbeille sont demandés à la suite, puis l’analyse démarre.</li>
+            <li><b>Interface refaite</b>Nouvel écran d’accueil, jauge graduée, polices Instrument embarquées et cartes plus lisibles.</li>
+            <li><b>Mises à jour dans l’application</b>Un bouton en bas de la barre latérale indique si une version plus récente est publiée.</li>
+            <li><b>Analyse plus rapide</b>L’analyse de /Applications passe de 59,5 s à 29,4 s sur le Mac de développement.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="fonctions" class="wrap">
       <div class="kicker">Ce que fait Stockage</div>
       <h2>Un audit complet,<br>des décisions claires.</h2>
@@ -367,7 +409,7 @@
   <footer>
     <div class="wrap foot">
       <span class="brand-dark"><span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6.5" width="16" height="11" rx="2"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Stockage</span>
-      <span>Gratuit et open source · licence MIT © 2026 Esteban Deloge</span>
+      <span>Version 1.1.0 · Gratuit et open source · licence MIT © 2026 Esteban Deloge</span>
       <nav aria-label="Liens de pied de page">
         <a href="https://github.com/teefloo/stockage">GitHub</a>
         <a href="https://github.com/teefloo/stockage/blob/main/README.md">README</a>
