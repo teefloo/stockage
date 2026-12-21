@@ -193,6 +193,16 @@ def test_api():
         return
     tok = http("/api/session")[1]["token"]
     check("jeton de session requis pour POST", http("/api/basket/add", {"node_ids": []})[0] == 403)
+    st_acc, acc = http("/api/access/status")
+    check("GET /api/access/status : six autorisations suivies", st_acc == 200 and len(acc.get("items", [])) == 6 and "running" in acc, st_acc)
+    check("POST /api/access/request sans jeton refusé (aucune alerte macOS déclenchée)", http("/api/access/request", {})[0] == 403)
+    st_ref, ref = http("/api/access/refresh", {}, token=tok)
+    check("POST /api/access/refresh relit l'état sans alerte", st_ref == 200 and len(ref.get("items", [])) == 6, st_ref)
+    # No live network call here: the update logic is covered with a fake fetcher below.
+    check("POST /api/access/open-settings : panneau inconnu refusé sans effet",
+          http("/api/access/open-settings", {"pane": "inconnu"}, token=tok)[0] == 400)
+    check("POST /api/access/relaunch refusé hors application installée",
+          http("/api/access/relaunch", {}, token=tok)[0] == 400)
     check("origine externe refusée", http("/api/basket/add", {"node_ids": []}, token=tok, origin="http://evil.example")[0] == 403)
     st, status = http("/api/status")
     check("GET /api/status", st == 200 and status["node_count"] > 0)
@@ -246,6 +256,136 @@ def test_api():
         check("doublons : empreinte stockée = SHA-256 recalculé", ok and next(iter(digests)) == g["hash"])
     else:
         skip("vérification de doublons", "aucun groupe")
+
+
+# ---------------------------------------------------------------------------
+# 3b. macOS access permissions & update check
+# ---------------------------------------------------------------------------
+def test_access_and_update():
+    section("Autorisations macOS et vérification des mises à jour")
+    import access
+    import update
+    tmp = tempfile.mkdtemp(prefix="stockage-selftest-access-", dir="/private/tmp")
+    try:
+        got = access.folder_state(tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("dossier lisible → autorisé", got == "granted", got)
+    missing = "/private/tmp/stockage-selftest-absent-%d" % os.getpid()
+    got = access.folder_state(missing)
+    check("dossier absent → non nécessaire", got == "unavailable", got)
+    if sys.platform == "darwin" and os.geteuid() != 0:
+        locked = tempfile.mkdtemp(prefix="stockage-selftest-locked-", dir="/private/tmp")
+        try:
+            os.chmod(locked, 0)
+            got = access.folder_state(locked)
+        finally:
+            os.chmod(locked, 0o700)
+            shutil.rmtree(locked, ignore_errors=True)
+        check("dossier sans droit de lecture → refusé", got == "denied", got)
+    st = access.status()
+    ids = [it["id"] for it in st["items"]]
+    check("six autorisations suivies (Bureau, Documents, Téléchargements, volumes, Finder, disque)",
+          ids == ["desktop", "documents", "downloads", "removable", "finder", "full_disk"], ids)
+    check("support des autorisations limité à macOS",
+          st["supported"] == (sys.platform == "darwin") and st["platform"] in ("macos", "windows", "linux"),
+          (st["supported"], st["platform"]))
+    check("accès complet au disque vérifié sans alerte", st["items"][-1]["state"] in ("granted", "needed", "unknown", "unavailable"), st["items"][-1]["state"])
+    if sys.platform == "darwin":
+        vols = access.external_volumes()
+        check("volumes externes : liste sans image disque", isinstance(vols, list) and all(v.startswith("/Volumes/") for v in vols), vols)
+    bundle = access.app_bundle_path()
+    check("paquet .app reconnu (ou absent hors paquet)", bundle is None or bundle.endswith(".app"), bundle)
+    check("versions comparées correctement (1.10.0 > 1.9.9)",
+          update.parse_version("v1.10.0") == (1, 10, 0) and update.parse_version("1.10.0") > update.parse_version("1.9.9"))
+    check("version incomplète complétée (1.2 → 1.2.0), version invalide rejetée",
+          update.parse_version("1.2") == (1, 2, 0) and update.parse_version("") is None and update.parse_version("abc") is None)
+    raw = {"tag_name": "v9.9.9", "html_url": "https://github.com/teefloo/stockage/releases/tag/v9.9.9",
+           "published_at": "2026-12-20T12:00:00Z", "body": "Notes " * 500,
+           "assets": [{"name": "Stockage-macOS.dmg", "browser_download_url": "https://example.invalid/Stockage-macOS.dmg"},
+                      {"name": "Stockage-Windows.exe", "browser_download_url": "https://example.invalid/Stockage-Windows.exe"}]}
+    payload = update.build_payload(raw, current="1.0.0")
+    check("mise à jour détectée et notes bornées",
+          payload["has_update"] is True and payload["latest"] == "9.9.9" and len(payload["notes"]) == 1600,
+          (payload["has_update"], len(payload["notes"])))
+    check("installateur choisi selon la plateforme",
+          bool(payload["download_url"]) and payload["download_url"].startswith("https://example.invalid/Stockage-"), payload["download_url"])
+    if common.OS_NAME == "macos":
+        check("commande de mise à jour macOS proposée", payload["install_command"] == update.MAC_COMMAND)
+    else:
+        check("aucune commande terminal hors macOS", payload["install_command"] is None)
+    same = update.build_payload({"tag_name": "v1.0.0", "html_url": "https://example.invalid"}, current="1.0.0")
+    check("version identique → aucune mise à jour", same["has_update"] is False and same["download_url"] is None, same)
+    calls = {"n": 0}
+
+    def fake_fetch(url):
+        calls["n"] += 1
+        return raw
+
+    update._cache["data"] = None
+    r1 = update.check(force=True, fetcher=fake_fetch)
+    r2 = update.check(force=False, fetcher=fake_fetch)
+    check("vérification avec réponse simulée puis cache", r1["has_update"] and r2["latest"] == "9.9.9" and calls["n"] == 1, calls)
+
+    def boom(url):
+        raise OSError("offline")
+
+    update._cache["data"] = None
+    try:
+        update.check(force=True, fetcher=boom)
+        ok_err = False
+    except RuntimeError as exc:
+        ok_err = "GitHub" in str(exc)
+    check("hors ligne : message clair en français", ok_err)
+    update._cache["data"] = None
+    try:
+        update.check(force=True, fetcher=lambda url: {"tag_name": "n/a"})
+        ok_bad = False
+    except RuntimeError as exc:
+        ok_bad = "version" in str(exc).lower()
+    check("réponse de release illisible : erreur claire", ok_bad)
+    # force=True must ignore the cache and fetch again.
+    calls["n"] = 0
+    update.check(force=True, fetcher=fake_fetch)
+    check("vérification forcée : le cache est ignoré", calls["n"] == 1, calls)
+    update._cache["data"] = None
+    # start() orchestration, with every macOS probe replaced by a safe stub.
+    orig = (access._probe_dir, access._probe_removable, access._probe_finder, access.probe_fda)
+    access._STATE.update({"running": False, "done": False, "requested": False, "current": None,
+                          "started": None, "finished": None, "items": {}})
+
+    def fake_dir(path):
+        return "unavailable" if path.endswith("/Downloads") else "granted"
+
+    access._probe_dir = fake_dir
+    access._probe_removable = lambda: "unavailable"
+    access._probe_finder = lambda: "denied"
+    access.probe_fda = lambda: "needed"
+    try:
+        if sys.platform == "darwin":
+            access.start()
+            deadline = time.time() + 10
+            while time.time() < deadline and access._STATE["running"]:
+                time.sleep(0.02)
+            stt = access.status()
+            states = {it["id"]: it["state"] for it in stt["items"]}
+            check("demande groupée : tous les états sont renseignés dans l'ordre",
+                  stt["done"] and stt["requested"] and not stt["running"] and states == {
+                      "desktop": "granted", "documents": "granted", "downloads": "unavailable",
+                      "removable": "unavailable", "finder": "denied", "full_disk": "needed"}, states)
+            check("demande groupée : horodatages et étape courante remis à zéro",
+                  stt["started"] and stt["finished"] and stt["current"] is None)
+            access._set_item("full_disk", "needed")
+            access.probe_fda = lambda: "granted"
+            ref = access.refresh()
+            check("refresh relit l'état de l'accès complet au disque",
+                  ref["items"][-1]["state"] == "granted", ref["items"][-1]["state"])
+        else:
+            check("start() sans effet hors macOS", access.start()["supported"] is False)
+    finally:
+        access._probe_dir, access._probe_removable, access._probe_finder, access.probe_fda = orig
+        access._STATE.update({"running": False, "done": False, "requested": False, "current": None,
+                              "started": None, "finished": None, "items": {}})
 
 
 # ---------------------------------------------------------------------------
@@ -586,6 +726,7 @@ def main():
     test_static()
     test_index()
     test_api()
+    test_access_and_update()
     test_destructive()
     test_scan_accuracy()
     test_scan_pause()

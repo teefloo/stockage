@@ -15,10 +15,10 @@ ASSETS = os.path.join(ROOT, "packaging", "assets")
 ARCH = os.environ.get("STOCKAGE_ARCH", "universal2" if sys.platform == "darwin" else None)
 VERSION = os.environ.get("STOCKAGE_VERSION", "1.0.0")
 
-datas = [(DIST, "dist")]
+datas = [(DIST, "dist"), (os.path.join(ROOT, "package.json"), ".")]
 hiddenimports = [
     "server", "common", "platforms", "db", "rules", "scanner", "apps", "enrich",
-    "duplicates", "ops", "dashboard",
+    "duplicates", "ops", "dashboard", "access", "update",
 ]
 if sys.platform == "darwin":
     hiddenimports += ["plistlib"]

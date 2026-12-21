@@ -58,6 +58,9 @@ INSERT_COLS = ("id,parent_id,name,kind,size,psize,files,dirs,mtime,ctime,atime,n
                "flags,category,rank,protect,rule,extra,unit")
 INSERT_SQL = "INSERT INTO nodes(%s) VALUES(%s)" % (INSERT_COLS, ",".join(["?", ] * 19))
 BATCH_SIZE = 4000
+# File names that flag a project marker (same list as rules.markers_for).
+PKG_FILES = frozenset(("package.json", "pyproject.toml", "requirements.txt", "Cargo.toml",
+                       "go.mod", "composer.json", "Gemfile"))
 
 
 class Paused(Exception):
@@ -471,17 +474,34 @@ class Scanner:
                 st = None
             if st is not None and stat_mod.S_ISDIR(st.st_mode) and not stat_mod.S_ISLNK(st.st_mode) and not _is_reparse(st):
                 cst = st
+                # Collect entries and project markers in a single pass.
+                has_git = has_pkg = has_pyvenv = False
                 try:
                     it2 = os.scandir(path)
-                    centries = list(it2)
+                    centries = []
+                    append = centries.append
+                    for x in it2:
+                        append(x)
+                        xname = x.name
+                        if xname == ".git":
+                            has_git = True
+                        elif xname in PKG_FILES:
+                            has_pkg = True
+                        elif xname == "pyvenv.cfg":
+                            has_pyvenv = True
                     it2.close()
                     readable = True
                 except OSError as exc:
                     self._err(path, exc)
                     centries = []
                     readable = False
-                cnames = {x.name for x in centries} if readable else None
-                cmarkers = rules.markers_for(cnames) if readable else set()
+                cmarkers = set()
+                if has_git:
+                    cmarkers.add("git")
+                if has_pkg:
+                    cmarkers.add("pkg")
+                if has_pyvenv:
+                    cmarkers.add("pyvenv")
                 cctx = fr["ctx"] if fr["ctx"][4] else rules.resolve_dir(path, name, fr["ctx"], cmarkers, cst, self.now)
                 if cctx is None:
                     cctx = fr["ctx"]

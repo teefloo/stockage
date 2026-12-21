@@ -50,4 +50,15 @@ Autre solution si Stockage.app est déjà dans Applications :
 
 Ensuite, Stockage s'ouvre normalement par double-clic et le navigateur
 par défaut s'affiche.
+
+AU PREMIER LANCEMENT : AUTORISATIONS DEMANDÉES UNE SEULE FOIS
+
+Stockage affiche un écran d'accueil en deux étapes. Cliquez sur
+« Tout autoriser et analyser » : macOS affiche les demandes l'une après
+l'autre (Bureau, Documents, Téléchargements, volumes externes, corbeille
+via Finder). Répondez « Autoriser » à chacune, puis l'analyse démarre.
+L'Accès complet au disque ne peut pas être demandé par une application :
+un bouton ouvre le bon panneau des Réglages Système, puis « Vérifier »
+et « Redémarrer Stockage » permettent de terminer. Vous pouvez aussi
+passer cette étape et y revenir avec « Gérer les accès ».
 Plus d'informations : https://github.com/teefloo/stockage#installation

@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import access as access_mod      # noqa: E402
 import apps as apps_mod          # noqa: E402
 import dashboard                 # noqa: E402
 import db                        # noqa: E402
@@ -27,6 +28,7 @@ import duplicates                # noqa: E402
 import ops                       # noqa: E402
 import platforms                 # noqa: E402
 import scanner as scanner_mod    # noqa: E402
+import update as update_mod      # noqa: E402
 from common import (  # noqa: E402
     DATA_DIR, DIST_DIR, FROZEN, HOST_PORT_DEFAULT, ROOT, SESSION_HEADER, is_denied, is_in_scope,
     normp,
@@ -325,6 +327,13 @@ class Handler(BaseHTTPRequestHandler):
             with TASKS_LOCK:
                 ex = dict(TASKS.get("exec") or {"state": "idle"})
             return self._json(ex)
+        if path == "/api/access/status":
+            return self._json(access_mod.status())
+        if path == "/api/update":
+            try:
+                return self._json(update_mod.check(force=q.get("force") == "1"))
+            except RuntimeError as exc:
+                return self._error(str(exc), 502)
         return self._error("Route inconnue.", 404)
 
     # ------------------------------------------------------------- POST
@@ -386,6 +395,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._error("Une tâche est en cours.", 409)
             res = ops.uninstall_windows_app(conn, bid)
             return self._json(res, 200 if res.get("ok") else 400)
+        if path == "/api/access/request":
+            return self._json(access_mod.start())
+        if path == "/api/access/refresh":
+            return self._json(access_mod.refresh())
+        if path == "/api/access/open-settings":
+            pane = body.get("pane") or "full_disk"
+            if not isinstance(pane, str) or pane not in access_mod.PANES:
+                return self._error("Panneau de réglages inconnu.")
+            ok, err = access_mod.open_settings(pane)
+            if not ok:
+                return self._error(err or "Ouverture impossible.", 500)
+            return self._json({"ok": True})
+        if path == "/api/access/relaunch":
+            ok, err = access_mod.relaunch()
+            if not ok:
+                return self._error(err or "Redémarrage impossible.", 400)
+            return self._json({"ok": True})
         if path == "/api/shutdown":
             if not FROZEN:
                 return self._error("Arrêt manuel disponible uniquement dans l'application installée.", 400)

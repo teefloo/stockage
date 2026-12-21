@@ -82,7 +82,7 @@ function batchHtml(b) {
   const span = (e) => e.op === 'command' ? 'commande' : 'élément'
   return `<div class="card" style="overflow:hidden">
     <div class="batch-head">
-      ${rest.length ? `<button class="ck ${allSel ? 'checked' : ''}" data-jall="${esc(b.batch)}" title="Tout sélectionner dans ce lot"></button>` : `<span class="row" style="width:17px">${icon('journal', 15, 'muted')}</span>`}
+      ${rest.length ? `<button class="ck ${allSel ? 'checked' : ''}" data-jall="${esc(b.batch)}" title="Tout sélectionner dans ce lot" aria-label="Tout sélectionner dans ce lot"></button>` : `<span class="row" style="width:17px">${icon('journal', 15, 'muted')}</span>`}
       <b>Lot ${esc(String(b.batch).slice(0, 8))}</b>
       <span class="muted">· ${esc(fmtDate(b.ts))} · ${esc(timeAgo(b.ts))}</span>
       <span class="spacer"></span>
@@ -118,10 +118,10 @@ function renderView() {
   root.innerHTML = `
     <div class="stack fade-in">
       <div class="grid cols-4">
-        <div class="card kpi"><div class="k-top"><span>À la corbeille (restaurables)</span><span class="k-ico" style="background:#e8f2ff;color:#0a7cff">${icon('trash', 16)}</span></div><div class="k-val num">${fmtNum(stats.restorable || 0)}</div><div class="k-sub">${fmtBytes(trashSpace)} encore occupés jusqu’à suppression définitive</div></div>
-        <div class="card kpi"><div class="k-top"><span>Restaurés</span><span class="k-ico" style="background:#e7f7ee;color:#1f9d55">${icon('restore', 16)}</span></div><div class="k-val num">${fmtNum(stats.restored || 0)}</div><div class="k-sub">remis à leur emplacement d’origine</div></div>
+        <div class="card kpi"><div class="k-top"><span>À la corbeille (restaurables)</span><span class="k-ico" style="background:#ebefff;color:#2347d9">${icon('trash', 16)}</span></div><div class="k-val num">${fmtNum(stats.restorable || 0)}</div><div class="k-sub">${fmtBytes(trashSpace)} encore occupés jusqu’à suppression définitive</div></div>
+        <div class="card kpi"><div class="k-top"><span>Restaurés</span><span class="k-ico" style="background:#e5f4ec;color:#18794e">${icon('restore', 16)}</span></div><div class="k-val num">${fmtNum(stats.restored || 0)}</div><div class="k-sub">remis à leur emplacement d’origine</div></div>
         <div class="card kpi"><div class="k-top"><span>Supprimés définitivement</span><span class="k-ico" style="background:#f1f1f3;color:#636366">${icon('broom', 16)}</span></div><div class="k-val num">${fmtNum(stats.deleted || 0)}</div><div class="k-sub">${fmtBytes(deletedSpace)} libérés sur le disque</div></div>
-        <div class="card kpi"><div class="k-top"><span>Bloqués / erreurs</span><span class="k-ico" style="background:#fff2dc;color:#b36b00">${icon('shield', 16)}</span></div><div class="k-val num">${fmtNum((stats.blocked || 0) + (stats.error || 0))}</div><div class="k-sub">refusés par les vérifications de sécurité</div></div>
+        <div class="card kpi"><div class="k-top"><span>Bloqués / erreurs</span><span class="k-ico" style="background:#fdf0dc;color:#a65f00">${icon('shield', 16)}</span></div><div class="k-val num">${fmtNum((stats.blocked || 0) + (stats.error || 0))}</div><div class="k-sub">refusés par les vérifications de sécurité</div></div>
       </div>
       <div class="info-box">${icon('info', 16)}<div>
         <b>Comment fonctionne le nettoyage :</b> les éléments confirmés sont d’abord <b>déplacés vers la corbeille</b> — ils restent restaurables ici tant que la corbeille n’est pas vidée. Ils continuent d’occuper de l’espace disque jusque-là. La <b>suppression définitive</b> (irréversible) libère réellement l’espace ; elle exige une confirmation supplémentaire.

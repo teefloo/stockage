@@ -26,8 +26,9 @@ export function fmtBytes(n, digits = 1) {
   return (neg ? '-' : '') + s.replace('.', ',') + ' ' + units[i]
 }
 
+const NUM_FMT = new Intl.NumberFormat('fr-FR')
 export function fmtNum(n) {
-  return new Intl.NumberFormat('fr-FR').format(Number(n) || 0)
+  return NUM_FMT.format(Number(n) || 0)
 }
 
 export function fmtDate(ts, withTime = true) {
@@ -70,15 +71,15 @@ export function ageDays(ts) {
 
 // Five user-facing levels (colors). Technical ranks stay available as detail.
 export const LEVELS = [
-  { key: 'green', label: 'Nettoyage recommandé', short: 'Recommandé', description: 'Supprimable avec un risque faible.', color: '#1f9d55', bg: '#e7f7ee', dot: '#30b158', ranks: ['S', 'A'] },
-  { key: 'blue', label: 'Potentiellement inutile', short: 'Potentiellement inutile', description: 'Probablement dispensable, régénérable ou réinstallable.', color: '#0a6fd6', bg: '#e6f1fe', dot: '#0a84ff', ranks: ['B'] },
-  { key: 'orange', label: 'À vérifier', short: 'À vérifier', description: 'Demande votre décision.', color: '#b36b00', bg: '#fff2dc', dot: '#ff9f0a', ranks: ['C'] },
-  { key: 'red', label: 'À conserver', short: 'À conserver', description: 'Important ou risqué à supprimer.', color: '#c9342b', bg: '#ffe9e7', dot: '#ff453a', ranks: ['D', 'F'] },
-  { key: 'gray', label: 'Indéterminé', short: 'Indéterminé', description: 'Informations insuffisantes pour recommander.', color: '#6b6b70', bg: '#f1f1f3', dot: '#aeaeb2', ranks: ['?'] },
+  { key: 'green', label: 'Nettoyage recommandé', short: 'Recommandé', description: 'Supprimable avec un risque faible.', color: '#18794e', bg: '#e8f5ee', dot: '#23935f', ranks: ['S', 'A'] },
+  { key: 'blue', label: 'Potentiellement inutile', short: 'Potentiellement inutile', description: 'Probablement dispensable, régénérable ou réinstallable.', color: '#1d55c4', bg: '#eaf0ff', dot: '#2f6bf0', ranks: ['B'] },
+  { key: 'orange', label: 'À vérifier', short: 'À vérifier', description: 'Demande votre décision.', color: '#a65f00', bg: '#fff1db', dot: '#e08a00', ranks: ['C'] },
+  { key: 'red', label: 'À conserver', short: 'À conserver', description: 'Important ou risqué à supprimer.', color: '#b42318', bg: '#ffeae8', dot: '#e04338', ranks: ['D', 'F'] },
+  { key: 'gray', label: 'Indéterminé', short: 'Indéterminé', description: 'Informations insuffisantes pour recommander.', color: '#5f6b7a', bg: '#f1f3f6', dot: '#98a2b3', ranks: ['?'] },
 ]
 export const LEVEL_BY_KEY = Object.fromEntries(LEVELS.map((l) => [l.key, l]))
 
-const LEVEL_COLORS = { green: ['#1f9d55', '#e7f7ee', '#30b158'], blue: ['#0a6fd6', '#e6f1fe', '#0a84ff'], orange: ['#b36b00', '#fff2dc', '#ff9f0a'], red: ['#c9342b', '#ffe9e7', '#ff453a'], gray: ['#6b6b70', '#f1f1f3', '#aeaeb2'] }
+const LEVEL_COLORS = { green: ['#18794e', '#e8f5ee', '#23935f'], blue: ['#1d55c4', '#eaf0ff', '#1860d8'], orange: ['#a65f00', '#fff1db', '#e08a00'], red: ['#b42318', '#ffeae8', '#e04338'], gray: ['#5f6b7a', '#f1f3f6', '#98a2b3'] }
 
 function rankColor(level, fallback) {
   const c = LEVEL_COLORS[level] || fallback
@@ -183,6 +184,11 @@ const ICONS = {
   minus: '<path d="M5 12h14"/>',
   broom: '<path d="m14 4 6 6M13 7l4 4-6.5 6.5a3 3 0 0 1-2.1.9H5l-1.5 1.5v-4.4c0-.8.3-1.5.9-2.1z"/>',
   hold: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V15a5.5 5.5 0 0 1-5.5 5.5h-1.2a5 5 0 0 1-3.8-1.7L5 15.2a1.6 1.6 0 0 1 2.4-2.1L9 14.5V11z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.1-8.1M15.5 7.5l3 3M18.2 4.8l2.4 2.4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  seed: '<path d="M12 21V9M12 9c0-3.5 2.5-6 7-6 0 4-2.5 6.5-7 6zM12 13c0-3-2-5-6-5 0 3.5 2 5.5 6 5z"/>',
 }
 
 export function icon(name, size = 18, cls = '') {

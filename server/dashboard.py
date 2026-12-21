@@ -13,7 +13,7 @@ from common import (
     CATEGORIES, FLAG_APP_BUNDLE, FLAG_EMPTY, FLAG_GIT, FLAG_HARDLINK_DUP,
     FLAG_HIDDEN, FLAG_ICLOUD, FLAG_INACCESSIBLE, FLAG_MOUNT, FLAG_SPARSE,
     FLAG_SYMLINK, FROZEN, IS_WIN, KIND_DIR, KIND_FILE, KIND_SYMLINK, KIND_TRASHED, KIND_VOLUME,
-    LEVELS, RANK_LABELS, RANK_ORDER, RANK_TO_LEVEL, RANKS, human_size, level_of,
+    LEVELS, RANK_LABELS, RANK_ORDER, RANK_TO_LEVEL, RANKS, app_version, human_size, level_of,
     parent_path, platform_info,
 )
 
@@ -82,6 +82,7 @@ def status_payload(conn, tasks):
         "home": os.path.expanduser("~"),
         "platform": platform_info(),
         "packaged": FROZEN,
+        "app_version": app_version(),
         "server_time": time.time(),
     }
 

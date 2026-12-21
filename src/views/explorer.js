@@ -755,10 +755,10 @@ function buildSkeleton() {
         <div class="row" style="gap:8px">
           <div class="search-box">
             ${icon('search', 16)}
-            <input id="ex-q" type="search" autocomplete="off" spellcheck="false" placeholder="Rechercher partout : fichier, dossier, application…  (touche /)">
-            <button class="clear hidden" id="ex-qclear" title="Effacer">${icon('x', 14)}</button>
+            <input id="ex-q" type="search" autocomplete="off" spellcheck="false" aria-label="Rechercher partout : fichier, dossier, application" placeholder="Rechercher partout : fichier, dossier, application…  (touche /)">
+            <button class="clear hidden" id="ex-qclear" title="Effacer" aria-label="Effacer la recherche">${icon('x', 14)}</button>
           </div>
-          <select class="select" id="ex-sort" title="Tri">
+          <select class="select" id="ex-sort" title="Tri" aria-label="Trier la liste">
             <option value="psize">Trier : espace occupé</option>
             <option value="rank">Trier : pertinence de suppression</option>
             <option value="mtime_desc">Trier : modifié récemment</option>
@@ -768,22 +768,22 @@ function buildSkeleton() {
         </div>
         <div class="filters" id="ex-filters">
           <span class="f-label">Taille</span>
-          <input class="input" id="ex-fmin" inputmode="decimal" placeholder="min Mo" title="Taille minimale en Mo">
+          <input class="input" id="ex-fmin" inputmode="decimal" placeholder="min Mo" title="Taille minimale en Mo" aria-label="Taille minimale en Mo">
           <span class="muted">–</span>
-          <input class="input" id="ex-fmax" inputmode="decimal" placeholder="max Mo" title="Taille maximale en Mo">
-          <select class="select" id="ex-fcat" title="Catégorie"><option value="">Toutes catégories</option>${cats}</select>
+          <input class="input" id="ex-fmax" inputmode="decimal" placeholder="max Mo" title="Taille maximale en Mo" aria-label="Taille maximale en Mo">
+          <select class="select" id="ex-fcat" title="Catégorie" aria-label="Filtrer par catégorie"><option value="">Toutes catégories</option>${cats}</select>
           <span class="rank-chips" title="Niveaux à afficher (multi-sélection)">${levelChips}</span>
-          <select class="select" id="ex-fage" title="Ancienneté (date de modification)">
+          <select class="select" id="ex-fage" title="Ancienneté (date de modification)" aria-label="Filtrer par ancienneté">
             <option value="">Ancienneté : toutes</option>
             <option value="recent30">Modifié &lt; 30 jours</option>
             <option value="old90">Non modifié depuis 90 j</option>
             <option value="old365">Non modifié depuis 1 an</option>
             <option value="old730">Non modifié depuis 2 ans</option>
           </select>
-          <select class="select" id="ex-fkind" title="Type">
+          <select class="select" id="ex-fkind" title="Type" aria-label="Filtrer par type">
             <option value="">Tous types</option><option value="dir">Dossiers</option><option value="file">Fichiers</option><option value="app">Applications</option>
           </select>
-          <select class="select" id="ex-fsel" title="Sélection possible">
+          <select class="select" id="ex-fsel" title="Sélection possible" aria-label="Filtrer par sélection possible">
             <option value="">Sélection : tous</option><option value="1">Sélectionnables</option><option value="0">Verrouillés / protégés</option>
           </select>
           <button class="pill-toggle on" id="ex-hidden" title="Afficher ou masquer les fichiers cachés (commençant par un point)">${icon('eye', 13)} Fichiers cachés</button>

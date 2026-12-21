@@ -4,7 +4,7 @@ import { store } from '../store.js'
 import { esc, fmtBytes, fmtNum, fmtDate, timeAgo, icon, rankBadge, levelBadge, catDot, RANKS, debounce, qs, qsa } from '../utils.js'
 import { toast, confirmDialog } from '../ui.js'
 
-const COLORS = ['#0a84ff', '#5e5ce6', '#ff9f0a', '#30b0c7', '#ff375f', '#30d158', '#bf5af2', '#ff6482', '#64d2ff', '#ac8e68']
+const COLORS = ['#2347d9', '#5b4bd6', '#0f766e', '#b45309', '#b42318', '#1b8a9c', '#7c3aed', '#be185d', '#0369a1', '#4d7c0f']
 function appColor(name) {
   let h = 0
   for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0
@@ -77,9 +77,9 @@ function statsLine() {
 function cardHtml(a) {
   const kept = keptSet().has(a.bundle_id)
   const lu = a.last_used ? `Utilisée ${timeAgo(a.last_used)}` : 'Dernière utilisation inconnue'
-  return `<div class="card app-card ${selectedBid === a.bundle_id ? 'active' : ''}" data-app="${esc(a.bundle_id)}">
+  return `<button type="button" class="card app-card ${selectedBid === a.bundle_id ? 'active' : ''}" data-app="${esc(a.bundle_id)}">
     <div class="app-top">
-      <div class="app-ico" style="background:linear-gradient(145deg, ${appColor(a.name)}, ${appColor(a.name + 'x')})">${esc(monogram(a.name))}</div>
+      <div class="app-ico" style="--c:${appColor(a.name)}">${esc(monogram(a.name))}</div>
       <div style="min-width:0;flex:1">
         <div class="app-name">${esc(a.name)}</div>
         <div class="app-ver">${esc(a.version || 'version inconnue')}${a.is_system ? ' · application système' : ''}</div>
@@ -100,7 +100,7 @@ function cardHtml(a) {
       ${a.services && a.services.length ? `<span class="chip purple">${a.services.length} service${a.services.length > 1 ? 's' : ''}</span>` : ''}
       ${kept ? `<span class="chip green">${icon('check', 11)} À conserver</span>` : ''}
     </div>
-  </div>`
+  </button>`
 }
 
 function gridHtml() {
@@ -138,7 +138,7 @@ function drawerHtml(a) {
   const nInBasket = [...caches, ...data].filter((x) => store.isInBasket(x.node_id)).length + (store.isInBasket(a.node_id) ? 1 : 0)
   return `<div class="card card-pad app-drawer fade-in" id="app-drawer">
     <div class="drawer-head">
-      <div class="app-ico" style="width:52px;height:52px;font-size:20px;border-radius:14px;background:linear-gradient(145deg, ${appColor(a.name)}, ${appColor(a.name + 'x')})">${esc(monogram(a.name))}</div>
+      <div class="app-ico" style="--c:${appColor(a.name)};width:52px;height:52px;font-size:20px;border-radius:14px">${esc(monogram(a.name))}</div>
       <div style="min-width:0;flex:1">
         <div class="row wrap" style="gap:7px">
           <h2 style="font-size:18px">${esc(a.name)}</h2>
@@ -149,7 +149,7 @@ function drawerHtml(a) {
         </div>
         <div class="mono muted" style="margin-top:3px;word-break:break-all">${esc(a.path)}</div>
       </div>
-      <button class="btn sm ghost icon-only" id="app-close" title="Fermer">${icon('x', 15)}</button>
+      <button class="btn sm ghost icon-only" id="app-close" title="Fermer" aria-label="Fermer le détail de l’application">${icon('x', 15)}</button>
     </div>
     <div class="grid cols-4" style="margin-top:16px;gap:10px">
       <div class="hstat"><div class="l">Taille de l’application</div><div class="v num">${fmtBytes(a.psize)}</div><div class="s">${fmtNum(a.files)} fichiers · ${fmtNum(a.related.length)} élément(s) associé(s)</div></div>

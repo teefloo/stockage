@@ -3,6 +3,7 @@
 Runs on macOS and Windows. Paths are stored internally with forward slashes
 ("C:/Users/me/...") even on Windows; OS calls accept them.
 """
+import json
 import os
 import platform
 import posixpath
@@ -12,6 +13,23 @@ import time
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(APP_DIR)
 FROZEN = bool(getattr(sys, "frozen", False))
+
+
+def app_version():
+    """Version from package.json (bundled next to the built frontend when frozen)."""
+    candidates = []
+    if FROZEN:
+        candidates.append(os.path.join(getattr(sys, "_MEIPASS", ROOT_DIR), "package.json"))
+    candidates.append(os.path.join(ROOT_DIR, "package.json"))
+    for path in candidates:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                version = str(json.load(f).get("version") or "").strip()
+            if version:
+                return version
+        except Exception:
+            continue
+    return "0.0.0"
 IS_WIN = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
 OS_NAME = "windows" if IS_WIN else ("macos" if IS_MAC else "linux")

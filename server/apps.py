@@ -383,11 +383,72 @@ def use_count(path):
     return int(s) if s.isdigit() else None
 
 
+def _merge_metadata(out, chunk, plist, calendar):
+    for path, meta in zip(chunk, plist):
+        if not isinstance(meta, dict):
+            continue
+        last_used = meta.get("kMDItemLastUsedDate")
+        if hasattr(last_used, "timetuple"):
+            try:
+                out[path]["last_used"] = float(calendar.timegm(last_used.timetuple()))
+            except Exception:
+                pass
+        count = meta.get("kMDItemUseCount")
+        if isinstance(count, int):
+            out[path]["use_count"] = count
+
+
+def runtime_metadata(paths):
+    """Last-used date and use count for many apps with ONE mdls call per batch.
+
+    Calling mdls once per app took ~0.15 s each (about 25 s on a typical Mac).
+    `mdls -plist -` accepts many paths at once and returns one dict per path in
+    the same order.
+    """
+    import calendar
+    out = {p: {"last_used": None, "use_count": None} for p in paths if p}
+    todo = [p for p in dict.fromkeys(paths) if p]
+    if not IS_MAC or not todo:
+        return out
+
+    def run(chunk, depth=0):
+        if not chunk:
+            return
+        try:
+            p = subprocess.run(["/usr/bin/mdls", "-plist", "-", "-name", "kMDItemLastUsedDate",
+                                "-name", "kMDItemUseCount"] + chunk,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+        except Exception:
+            return
+        plist = None
+        if p.returncode == 0:
+            try:
+                plist = plistlib.loads(p.stdout)
+            except Exception:
+                plist = None
+        if isinstance(plist, list) and len(plist) == len(chunk):
+            _merge_metadata(out, chunk, plist, calendar)
+            return
+        # One vanished path makes mdls fail as a whole: split to isolate it.
+        if len(chunk) > 1 and depth < 8:
+            mid = len(chunk) // 2
+            run(chunk[:mid], depth + 1)
+            run(chunk[mid:], depth + 1)
+
+    for i in range(0, len(todo), 250):
+        run(todo[i:i + 250])
+    return out
+
+
 def enrich_apps_runtime(apps):
     """Add running processes, services and last-used info."""
     procs = list_processes()
     agents = startup_entries()
     loaded = _loaded_services()
+    meta = {}
+    if IS_MAC:
+        wanted = [a.get("path") for a in apps if a.get("path") and not a.get("is_system")]
+        meta = runtime_metadata(wanted)
     for a in apps:
         pids = []
         apath = (a.get("path") or "").lower()
@@ -410,8 +471,9 @@ def enrich_apps_runtime(apps):
             a["last_used"] = a.get("last_used") if not a.get("is_system") else None
             a["use_count"] = None
         else:
-            a["last_used"] = spotify_last_used(a["path"])
-            a["use_count"] = use_count(a["path"])
+            info = meta.get(a.get("path")) or {}
+            a["last_used"] = info.get("last_used")
+            a["use_count"] = info.get("use_count")
     return apps
 
 

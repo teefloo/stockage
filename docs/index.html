@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stockage — Votre disque, en clair.</title>
+  <meta name="description" content="Stockage : audit local et hors ligne de votre disque sur macOS et Windows. Cinq niveaux clairs, autorisations demandées une seule fois, aucune suppression automatique. Gratuit, open source, sans compte.">
+  <meta name="theme-color" content="#0f1726">
+  <meta property="og:title" content="Stockage — Votre disque, en clair.">
+  <meta property="og:description" content="Audit local et nettoyage sécurisé du stockage sur macOS et Windows. Gratuit, open source, 100 % hors ligne.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://teefloo.github.io/stockage/assets/social-preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23131c2e'/%3E%3Cpath d='M18 24h28v16H18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='40' cy='32' r='2.6' fill='white'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --canvas: #f1f2f6; --panel: #ffffff; --panel-soft: #f6f7f9; --ink: #121826; --ink-2: #3d4757;
+      --ink-3: #667085; --line: rgba(16, 24, 40, .1); --line-2: rgba(16, 24, 40, .16);
+      --night: #0f1726; --cream: #f4f2ec; --periwinkle: #b9c8ff; --accent: #2347d9;
+      --green: #18794e; --blue: #2f6bf0; --orange: #a65f00; --red: #b42318;
+      --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+    /* Header */
+    header { background: var(--night); color: var(--cream); }
+    .nav { display: flex; align-items: center; gap: 18px; padding: 18px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; color: var(--cream); letter-spacing: -.01em; }
+    .brand:hover { text-decoration: none; }
+    .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--cream); color: var(--night); display: grid; place-items: center; flex: none; }
+    .nav-links { margin-left: auto; display: flex; align-items: center; gap: 20px; font-size: 13.5px; }
+    .nav-links a { color: #b7c0d3; font-weight: 550; }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    @media (max-width: 640px) { .nav-links a.hide-sm { display: none; } }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 46px 0 92px; background: radial-gradient(760px 420px at 88% 0%, rgba(74, 111, 255, .24), transparent 62%), var(--night); color: var(--cream); }
+    .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.26) 0, rgba(255,255,255,.26) 1px, transparent 1px, transparent 16px);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 60%); mask-image: linear-gradient(180deg, transparent, #000 60%); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 44px; align-items: center; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #93a3c4; }
+    h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 5vw, 64px); line-height: .98; letter-spacing: -.01em; margin: 16px 0 0; color: var(--cream); }
+    h1 em { font-style: italic; color: var(--periwinkle); }
+    .lede { color: #a9b3c7; font-size: 17px; line-height: 1.6; margin: 22px 0 0; max-width: 44ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 11px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font-weight: 650; font-size: 14px; line-height: 1.2; transition: background-color .14s, border-color .14s, transform .1s; }
+    .btn:hover { text-decoration: none; background: var(--panel-soft); border-color: rgba(16, 24, 40, .28); }
+    .btn:active { transform: scale(.985); }
+    .btn.light { background: var(--cream); border-color: var(--cream); color: var(--night); }
+    .btn.light:hover { background: #fff; border-color: #fff; }
+    .btn.outline-light { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .22); color: #f1f3f7; }
+    .btn.outline-light:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .4); }
+    .btn svg { flex: none; }
+    .fine { font-size: 12.5px; color: #8e9bb4; margin: 14px 0 0; }
+    .fine b { color: #c8d0e0; font-weight: 600; }
+
+    .cmd { margin-top: 26px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; max-width: 100%; }
+    .cmd pre { margin: 0; font-family: var(--mono); font-size: 10.8px; line-height: 1.55; color: #dfe6f5; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; min-width: 0; user-select: all; }
+    .cmd .btn { flex: none; padding: 8px 12px; font-size: 12.5px; border-radius: 9px; background: var(--periwinkle); border-color: var(--periwinkle); color: var(--night); }
+    .cmd .btn:hover { background: #fff; border-color: #fff; }
+    .cmd-msg { font-size: 12px; color: var(--periwinkle); margin: 8px 0 0 4px; min-height: 18px; }
+
+    /* Gauge illustration */
+    .sheet { background: var(--cream); color: var(--ink); border-radius: 20px; padding: 24px 24px 22px; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .6); }
+    .sheet .k { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+    .sheet .big { font-family: var(--serif); font-size: 46px; line-height: 1; margin-top: 8px; letter-spacing: -.01em; }
+    .sheet .sub { font-size: 13px; color: var(--ink-3); margin-top: 5px; }
+    .bar { display: flex; height: 16px; border-radius: 99px; overflow: hidden; background: #e3e6ec; margin-top: 22px; box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .05); }
+    .bar i { display: block; height: 100%; }
+    .bar .used { background: linear-gradient(180deg, #2a3854, #172033); width: 58%; }
+    .bar .green { background: #23935f; width: 9%; box-shadow: inset 2px 0 0 #fff; }
+    .bar .blue { background: var(--blue); width: 17%; box-shadow: inset 2px 0 0 #fff; }
+    .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); padding-top: 9px; position: relative; font-variant-numeric: tabular-nums; }
+    .ticks::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background-image: repeating-linear-gradient(90deg, rgba(16, 24, 40, .26) 0, rgba(16, 24, 40, .26) 1px, transparent 1px, transparent 5%); }
+    .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 16px; font-size: 13px; color: var(--ink-2); }
+    .legend span { display: flex; align-items: center; gap: 8px; }
+    .legend b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .dot { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+    .sheet .read { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 18px; padding: 11px 13px; border-radius: 11px; background: rgba(16, 24, 40, .045); }
+    .sheet .read div { display: flex; flex-direction: column; }
+    .sheet .read .rk { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .sheet .read .rv { font-size: 18px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .sheet .read .arr { color: var(--ink-3); }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 34px; } .hero { padding: 28px 0 74px; } .sheet { max-width: 560px; } }
+
+    /* Sections */
+    main { padding: 8px 0 30px; }
+    section { padding: 58px 0 8px; }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.8vw, 44px); line-height: 1.05; letter-spacing: -.005em; margin: 10px 0 0; }
+    .intro { color: var(--ink-2); font-size: 16px; max-width: 62ch; margin: 14px 0 0; line-height: 1.6; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 30px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; padding: 20px 20px 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 26px -20px rgba(16, 24, 40, .28); }
+    .card .ico { width: 34px; height: 34px; border-radius: 10px; background: #ebefff; color: var(--accent); display: grid; place-items: center; margin-bottom: 14px; }
+    .card h3 { font-size: 15.5px; letter-spacing: -.015em; margin: 0 0 6px; font-weight: 650; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
+    @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+
+    /* Levels */
+    .levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+    .level { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 15px 15px 14px; position: relative; overflow: hidden; }
+    .level::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: var(--c); }
+    .level b { display: flex; align-items: center; gap: 7px; font-size: 13.5px; letter-spacing: -.01em; margin-top: 4px; }
+    .level b i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+    .level span { display: block; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin-top: 6px; }
+    @media (max-width: 900px) { .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .levels { grid-template-columns: 1fr; } }
+
+    /* Shot */
+    .shot { margin-top: 30px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 10px; box-shadow: 0 30px 70px -40px rgba(16, 24, 40, .45), 0 2px 6px rgba(16, 24, 40, .05); }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 11px; border: 1px solid var(--line); }
+    figure { margin: 0; }
+    figcaption { font-size: 12.5px; color: var(--ink-3); text-align: center; margin-top: 12px; }
+
+    /* Steps + privacy */
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px 24px 22px; }
+    .panel.dark { background: var(--night); color: #e7e9ef; border-color: transparent; }
+    .panel h3 { font-size: 17px; letter-spacing: -.02em; margin: 0 0 6px; font-weight: 650; }
+    .panel p { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.6; }
+    .panel.dark p { color: #a6b0c4; }
+    .panel.dark .eyebrow { color: #93a3c4; }
+    .steps { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
+    .steps .n { width: 24px; height: 24px; border-radius: 50%; background: #ebefff; color: var(--accent); font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .steps b { color: var(--ink); font-weight: 650; }
+    .checks { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+    .checks li { display: flex; gap: 11px; align-items: flex-start; }
+    .checks svg { flex: none; color: var(--periwinkle); margin-top: 2px; }
+    .checks b { display: block; font-size: 14px; color: #f1f3f7; font-weight: 600; }
+    .checks span { display: block; font-size: 12.5px; color: #9aa6bd; margin-top: 2px; line-height: 1.5; }
+    .note { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fff6e6; border: 1px solid rgba(166, 95, 0, .25); color: #6b4300; font-size: 13px; line-height: 1.55; }
+    .note svg { flex: none; margin-top: 2px; color: #a65f00; }
+    .note a { color: #6b4300; font-weight: 600; }
+
+    /* Install */
+    .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; }
+    @media (max-width: 900px) { .install { grid-template-columns: 1fr; } }
+    .os { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .os-head { display: flex; align-items: center; gap: 10px; }
+    .os-head h3 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.02em; }
+    .os-head span { font-size: 12px; color: var(--ink-3); margin-left: auto; }
+    .os p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
+    .os .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .os pre { margin: 2px 0 0; background: var(--night); color: #e7ecf7; border-radius: 11px; padding: 12px 13px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .os .small { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+
+    footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 40px; }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 13px; color: var(--ink-3); }
+    .foot .brand-dark { display: flex; align-items: center; gap: 8px; font-weight: 650; color: var(--ink); font-size: 14px; }
+    .foot .brand-dark .mark { background: var(--ink); color: #fff; width: 26px; height: 26px; border-radius: 8px; }
+    .foot nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .foot a { color: var(--ink-2); font-weight: 550; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="nav">
+        <a class="brand" href="#top" aria-label="Stockage, haut de page">
+          <span class="mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6.5" width="16" height="11" rx="2"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </span>
+          Stockage
+        </a>
+        <nav class="nav-links" aria-label="Liens">
+          <a href="#fonctions" class="hide-sm">Fonctions</a>
+          <a href="#niveaux" class="hide-sm">Niveaux</a>
+          <a href="#confidentialite" class="hide-sm">Confidentialité</a>
+          <a href="https://github.com/teefloo/stockage">GitHub</a>
+          <a href="https://github.com/teefloo/stockage/blob/main/README.en.md" lang="en">English</a>
+        </nav>
+      </div>
+    </div>
+    <div class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Audit local · hors ligne · gratuit</div>
+          <h1>Votre disque, <em>en clair.</em></h1>
+          <p class="lede">Ce qui occupe votre espace. Ce que vous pouvez libérer sans risque. Rien qui parte sans votre accord, rien qui quitte votre ordinateur.</p>
+          <div class="cta">
+            <a class="btn light" href="https://github.com/teefloo/stockage/releases/latest/download/Stockage-macOS.dmg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+              Télécharger pour macOS
+            </a>
+            <a class="btn outline-light" href="https://github.com/teefloo/stockage/releases/latest/download/Stockage-Windows.exe">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+              Télécharger pour Windows
+            </a>
+          </div>
+    <div class="cmd">
+            <pre id="install-cmd">curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash</pre>
+            <button class="btn" id="copy-btn" type="button" aria-describedby="copy-msg" title="Copier la commande">Copier</button>
+          </div>
+          <p class="cmd-msg" id="copy-msg" role="status" aria-live="polite"></p>
+          <p class="fine"><b>Gratuit et open source</b> (licence MIT) · <b>Aucun compte</b> · <b>100 % hors ligne</b> · macOS Apple Silicon et Intel, Windows 64 bits.</p>
+        </div>
+        <div class="sheet" role="img" aria-label="Jauge graduée : 228 Go utilisés sur 245 Go, dont 19 Go récupérables et 41 Go optionnels ; espace utilisé après nettoyage recommandé : 85 %.">
+          <div class="k">Stockage principal</div>
+          <div class="big">17,3 Go</div>
+          <div class="sub">libres sur 245 Go</div>
+          <div class="bar" aria-hidden="true"><i class="used"></i><i class="green"></i><i class="blue"></i></div>
+          <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="dot" style="background:#1c2740"></i>Utilisé <b>228 Go</b></span>
+            <span><i class="dot" style="background:#23935f"></i>Récupérable <b>19,1 Go</b></span>
+            <span><i class="dot" style="background:#2f6bf0"></i>Optionnel <b>40,8 Go</b></span>
+            <span><i class="dot" style="background:#e3e6ec;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14)"></i>Libre <b>17,3 Go</b></span>
+          </div>
+          <div class="read" aria-hidden="true">
+            <div><span class="rk">Aujourd’hui</span><span class="rv">93 %</span></div>
+            <span class="arr">→</span>
+            <div><span class="rk">Après nettoyage recommandé</span><span class="rv">85 %</span></div>
+            <div><span class="rk">Après nettoyage complet</span><span class="rv">69 %</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="fonctions" class="wrap">
+      <div class="kicker">Ce que fait Stockage</div>
+      <h2>Un audit complet,<br>des décisions claires.</h2>
+      <p class="intro">Stockage lit votre disque en lecture seule, classe chaque élément en cinq niveaux et explique chaque recommandation en une phrase. Vous gardez la main du début à la fin.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/><path d="M4 12h16"/><circle cx="12" cy="12" r="0"/></svg></div>
+          <h3>Autorisations demandées une seule fois</h3>
+          <p>Sur macOS, l’écran d’accueil déclenche toutes les fenêtres système à la suite : Bureau, Documents, Téléchargements, volumes externes, corbeille. Vous répondez une fois, puis l’analyse démarre. L’Accès complet au disque, que macOS interdit de demander par programme, s’active en un clic dans les Réglages.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 18.4 2.1-2.1"/><path d="m16.3 7.7 2.1-2.1"/></svg></div>
+          <h3>Cinq niveaux, une raison chacun</h3>
+          <p>Recommandé, Potentiellement inutile, À vérifier, À conserver, Indéterminé. Chaque élément dit pourquoi il est classé ainsi, ce qui se passe si vous le supprimez et comment il se régénère.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></div>
+          <h3>Corbeille et journal</h3>
+          <p>Simulation avant toute suppression, confirmation par maintien du bouton, envoi vers la corbeille, restauration possible. Aucune suppression automatique, jamais.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8"/><path d="M8 16h5"/></svg></div>
+          <h3>Explorateur et treemap</h3>
+          <p>Arborescence, recherche instantanée, filtres par niveau, catégorie, taille et ancienneté, carte proportionnelle de l’espace occupé et aperçu des conséquences.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
+          <h3>Doublons par contenu</h3>
+          <p>Deux fichiers ne sont déclarés identiques que si leur contenu l’est : même taille, empreinte partielle, puis SHA-256 complet. Un exemplaire est conservé, les autres sont proposés.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div>
+          <h3>Applications, mises à jour, démarrage</h3>
+          <p>Taille des applications et de leurs données, dernière utilisation, désinstallation complète, vérification manuelle des mises à jour depuis l’application.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="niveaux" class="wrap">
+      <div class="kicker">Le classement</div>
+      <h2>Cinq niveaux, lisibles d’un coup d’œil.</h2>
+      <div class="levels">
+        <div class="level" style="--c:#18794e"><b><i></i>Recommandé</b><span>Supprimable avec un risque faible. Caches, résidus, temporaires anciens.</span></div>
+        <div class="level" style="--c:#1d55c4"><b><i></i>Potentiellement inutile</b><span>Probablement dispensable, régénérable ou réinstallable.</span></div>
+        <div class="level" style="--c:#a65f00"><b><i></i>À vérifier</b><span>Demande votre décision : l’analyse manque d’informations fiables.</span></div>
+        <div class="level" style="--c:#b42318"><b><i></i>À conserver</b><span>Important ou risqué à supprimer : verrouillé ou protégé.</span></div>
+        <div class="level" style="--c:#5f6b7a"><b><i></i>Indéterminé</b><span>Informations insuffisantes pour recommander quoi que ce soit.</span></div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="kicker">Aperçu</div>
+      <h2>Le tableau de bord.</h2>
+      <figure class="shot">
+        <img src="screenshots/dashboard.png" alt="Tableau de bord de Stockage : jauge graduée utilisé / récupérable / optionnel / libre, répartition par catégorie et par niveau, recommandations expliquées." width="1440" height="1000" loading="lazy">
+        <figcaption>La jauge montre l’espace utilisé, ce qui est récupérable, ce qui est optionnel et ce qui reste libre — et la projection après nettoyage.</figcaption>
+      </figure>
+    </section>
+
+    <section id="confidentialite" class="wrap">
+      <div class="kicker">Confidentialité</div>
+      <h2>Rien ne quitte votre ordinateur.</h2>
+      <div class="split">
+        <div class="panel">
+          <div class="eyebrow" style="color:var(--accent)">Autorisations macOS</div>
+          <h3 style="margin-top:8px">Tout demander au début, une fois pour toutes</h3>
+          <p>macOS demande chaque dossier protégé séparément. Stockage déclenche les demandes à la suite, une seule fois, puis affiche ce qui a été accordé.</p>
+          <ol class="steps">
+            <li><span class="n">1</span><span><b>Bureau, Documents, Téléchargements.</b> La lecture d’une entrée déclenche la fenêtre macOS. Répondez « Autoriser ».</span></li>
+            <li><span class="n">2</span><span><b>Volumes externes et corbeille.</b> Uniquement si un disque externe est branché ; Finder demande l’autorisation de le piloter.</span></li>
+            <li><span class="n">3</span><span><b>Accès complet au disque.</b> macOS ne permet pas de le demander par une application. Stockage vérifie son état et ouvre le bon panneau des Réglages Système si besoin.</span></li>
+          </ol>
+          <div class="note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
+            <span>Un refus n’est jamais contourné : les emplacements refusés sont comptés et affichés sur le tableau de bord. Vous pouvez passer l’étape et y revenir avec « Gérer les accès ».</span>
+          </div>
+        </div>
+        <div class="panel dark">
+          <div class="eyebrow">Sécurité et vie privée</div>
+          <h3 style="margin-top:8px;color:#f4f2ec">Local par conception</h3>
+          <p>Stockage fonctionne sans compte, sans serveur externe et sans télémétrie. Le serveur local n’écoute que sur 127.0.0.1.</p>
+          <ul class="checks">
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 7.8 8 9 4.5-1.2 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              <div><b>Lecture seule pendant l’analyse</b><span>Aucun fichier modifié, déplacé ou supprimé. Aucune suppression automatique.</span></div>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <div><b>Double barrière avant toute opération</b><span>Liste de refus fixe et périmètre autorisé, revérifiés à l’ajout au panier puis juste avant chaque suppression.</span></div>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M12 4v16"/></svg>
+              <div><b>Aucune donnée transmise</b><span>La seule requête sortante est la vérification de mise à jour, lancée uniquement quand vous cliquez : un simple GET vers la dernière release GitHub publique.</span></div>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h6"/><path d="M12 9v6"/><circle cx="12" cy="12" r="9"/></svg>
+              <div><b>Simulation signée et journal réversible</b><span>Jeton lié à l’état exact du panier, valable 15 minutes, à usage unique. Envoi vers la corbeille, restauration et purge depuis le journal.</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="kicker">Installation</div>
+      <h2>Deux plateformes, une seule promesse.</h2>
+      <div class="install">
+        <div class="os">
+          <div class="os-head">
+            <h3>macOS</h3><span>Apple Silicon + Intel · 8,2 Mo</span>
+          </div>
+          <p><b>Le plus simple :</b> ouvrez Terminal, collez la commande ci-dessous et appuyez sur Entrée. Stockage est installé dans Applications, l’avertissement de macOS est retiré et l’application s’ouvre.</p>
+          <pre>curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash</pre>
+          <div class="actions">
+            <a class="btn" href="https://github.com/teefloo/stockage/releases/latest/download/Stockage-macOS.dmg">Télécharger le DMG</a>
+            <a class="btn" href="https://github.com/teefloo/stockage/blob/main/scripts/install_macos.sh">Lire le script</a>
+          </div>
+          <p class="small">L’application n’est pas notariée par Apple (compte payant à 99 $/an) : un téléchargement par navigateur demande l’étape <b>Réglages Système → Confidentialité et sécurité → Ouvrir quand même</b> (macOS 15 et plus récents). La commande Terminal évite cette étape. Sur macOS 26.4 et plus récents, Terminal peut demander « Coller quand même ».</p>
+        </div>
+        <div class="os">
+          <div class="os-head">
+            <h3>Windows</h3><span>64 bits · sans droits administrateur</span>
+          </div>
+          <p>Téléchargez l’installateur par utilisateur, lancez-le, puis suivez les étapes. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.</p>
+          <div class="actions">
+            <a class="btn" href="https://github.com/teefloo/stockage/releases/latest/download/Stockage-Windows.exe">Télécharger l’installateur</a>
+            <a class="btn" href="https://github.com/teefloo/stockage/blob/main/docs/TEST-WINDOWS.md">Guide de test Windows</a>
+          </div>
+          <p class="small">Aucune autorisation spéciale n’est nécessaire sur Windows : Stockage lit simplement les dossiers de votre compte. Le code et l’installateur sont construits par GitHub Actions ; le parcours complet reste à valider sur une machine Windows réelle.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span class="brand-dark"><span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6.5" width="16" height="11" rx="2"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Stockage</span>
+      <span>Gratuit et open source · licence MIT © 2026 Esteban Deloge</span>
+      <nav aria-label="Liens de pied de page">
+        <a href="https://github.com/teefloo/stockage">GitHub</a>
+        <a href="https://github.com/teefloo/stockage/blob/main/README.md">README</a>
+        <a href="https://github.com/teefloo/stockage/blob/main/CHANGELOG.md">Changements</a>
+        <a href="https://github.com/teefloo/stockage/releases">Versions</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('copy-btn');
+      var msg = document.getElementById('copy-msg');
+      var cmd = document.getElementById('install-cmd');
+      var text = cmd.textContent.trim();
+      function done(ok) {
+        msg.textContent = ok ? 'Commande copiée. Collez-la dans Terminal puis appuyez sur Entrée.' : 'Copie impossible : sélectionnez la commande à la main.';
+        btn.textContent = ok ? 'Copié' : 'Réessayer';
+        if (ok) setTimeout(function () { btn.textContent = 'Copier'; }, 2600);
+      }
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+        } else { fallback(); }
+      });
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          done(ok);
+        } catch (e) { done(false); }
+      }
+    })();
+  </script>
+</body>
+</html>

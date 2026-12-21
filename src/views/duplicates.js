@@ -83,10 +83,10 @@ function statsCardsHtml() {
   const d = data || {}
   const st = dupStatus()
   return `<div class="grid cols-4">
-    <div class="card kpi"><div class="k-top"><span>Groupes de doublons</span><span class="k-ico" style="background:#e8f2ff;color:#0a7cff">${icon('copy', 16)}</span></div><div class="k-val num">${fmtNum(d.total_groups || 0)}</div><div class="k-sub">fichiers strictement identiques par contenu (SHA-256)</div></div>
-    <div class="card kpi"><div class="k-top"><span>Espace récupérable</span><span class="k-ico" style="background:#e7f7ee;color:#1f9d55">${icon('sparkles', 16)}</span></div><div class="k-val num">${fmtBytes(d.total_wasted || 0)}</div><div class="k-sub">en ne conservant qu’un exemplaire par groupe</div></div>
-    <div class="card kpi"><div class="k-top"><span>Taille minimale analysée</span><span class="k-ico" style="background:#fff2dc;color:#b36b00">${icon('filter', 16)}</span></div><div class="k-val num">${d.min_size ? fmtBytes(d.min_size) : '—'}</div><div class="k-sub">seuil de la dernière recherche</div></div>
-    <div class="card kpi"><div class="k-top"><span>Dernière recherche</span><span class="k-ico" style="background:#efeeff;color:#5e5ce6">${icon('clock', 16)}</span></div><div class="k-val num" style="font-size:19px">${d.computed_at ? fmtDate(d.computed_at) : 'Jamais'}</div><div class="k-sub">${d.computed_at ? timeAgo(d.computed_at) : 'lancez la recherche par contenu'}</div></div>
+    <div class="card kpi"><div class="k-top"><span>Groupes de doublons</span><span class="k-ico" style="background:#ebefff;color:#2347d9">${icon('copy', 16)}</span></div><div class="k-val num">${fmtNum(d.total_groups || 0)}</div><div class="k-sub">fichiers strictement identiques par contenu (SHA-256)</div></div>
+    <div class="card kpi"><div class="k-top"><span>Espace récupérable</span><span class="k-ico" style="background:#e5f4ec;color:#18794e">${icon('sparkles', 16)}</span></div><div class="k-val num">${fmtBytes(d.total_wasted || 0)}</div><div class="k-sub">en ne conservant qu’un exemplaire par groupe</div></div>
+    <div class="card kpi"><div class="k-top"><span>Taille minimale analysée</span><span class="k-ico" style="background:#fdf0dc;color:#a65f00">${icon('filter', 16)}</span></div><div class="k-val num">${d.min_size ? fmtBytes(d.min_size) : '—'}</div><div class="k-sub">seuil de la dernière recherche</div></div>
+    <div class="card kpi"><div class="k-top"><span>Dernière recherche</span><span class="k-ico" style="background:#eeecff;color:#5b4bd6">${icon('clock', 16)}</span></div><div class="k-val num" style="font-size:19px">${d.computed_at ? fmtDate(d.computed_at) : 'Jamais'}</div><div class="k-sub">${d.computed_at ? timeAgo(d.computed_at) : 'lancez la recherche par contenu'}</div></div>
   </div>`
 }
 
@@ -143,7 +143,7 @@ function renderView() {
       <div class="stack fade-in" id="dup-wrap">
         <div class="card card-pad">
           <div class="row wrap" style="align-items:flex-start;gap:14px">
-            <div class="ico-wrap" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#eef4ff,#dbe8ff);color:#0a6fe8;display:grid;place-items:center">${icon('copy', 22)}</div>
+            <div class="ico-wrap" style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-deep);display:grid;place-items:center">${icon('copy', 22)}</div>
             <div style="flex:1;min-width:260px">
               <h3 style="font-size:15px">Détection des doublons par contenu</h3>
               <p class="muted" style="font-size:12.5px;margin-top:3px">
