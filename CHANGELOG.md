@@ -11,7 +11,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respe
 
 ### Limites connues
 
-- Fenêtre contrôlée sur macOS 27 seulement (Finder en mode sombre, fichiers cachés et extensions affichés) : sur macOS 26 et antérieurs, la place prise par les barres de Finder diffère et n'a pas été vérifiée. Le DMG joint à la release 1.1.0 n'a pas encore cette fenêtre ; une fois remplacé, le DMG passera d'environ 8,3 Mo à 9,9 Mo.
+- Fenêtre contrôlée sur macOS 27 seulement (Finder en mode sombre, fichiers cachés et extensions affichés) : sur macOS 26 et antérieurs, la place prise par les barres de Finder diffère et n'a pas été vérifiée. Les deux DMG de la release 1.1.0 ont été remplacés par le nouveau DMG (environ 9,9 Mo au lieu de 8,3 Mo).
 
 ## [1.1.0] - 2026-12-21
 
