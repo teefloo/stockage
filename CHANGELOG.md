@@ -7,6 +7,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respe
 
 ### Modifié
 
+- **Publication macOS** : `scripts/publish_macos.sh` peut remplacer les DMG d'une release existante quand le tag est plus ancien que `main`, sans déplacer le tag. Il refuse seulement si aucune release n'existe pour ce tag.
 - **Fenêtre d'installation du DMG macOS habillée** : fond clair « porcelaine » au nom du projet, titre « Glissez Stockage dans Applications. », flèche vers Applications, encart « Premier lancement : ouvrez le LISEZ-MOI », icône Stockage pour le volume monté et position des icônes fixée. Construite avec `dmgbuild` (`packaging/dmg_settings.py`, fond `packaging/dmg/background.html`), installé automatiquement dans `.build-venv` par `scripts/build_macos.sh`.
 
 ### Limites connues

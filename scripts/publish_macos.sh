@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Construit le DMG macOS et joint les deux fichiers (versionné + nom stable)
 # à la release GitHub du tag v<version>. Crée la release si elle n'existe pas
-# et publie un brouillon existant pour ce tag.
+# et publie un brouillon existant pour ce tag. Si la release existe déjà et que
+# le tag pointe sur un commit plus ancien que HEAD, les deux fichiers sont
+# remplacés sur cette release ; le tag n'est jamais déplacé.
 # Usage : bash scripts/publish_macos.sh
 # Prérequis : gh installé et connecté (gh auth login), commits poussés sur la branche courante.
 # Variables :
@@ -55,8 +57,11 @@ if [ "${STOCKAGE_ALLOW_DIRTY:-0}" != "1" ]; then
     TAG_SHA="$(printf '%s\n' "$TAG_LINES" | awk 'NF { print $1; exit }')"
   fi
   if [ -n "$TAG_SHA" ] && [ "$TAG_SHA" != "$HEAD_SHA" ]; then
-    echo "Le tag ${TAG} pointe sur un autre commit que HEAD : augmentez la version dans package.json." >&2
-    exit 1
+    if ! gh release view "$TAG" >/dev/null 2>&1; then
+      echo "Le tag ${TAG} pointe sur un autre commit que HEAD et aucune release n'existe pour ce tag : augmentez la version dans package.json." >&2
+      exit 1
+    fi
+    echo "==> Le tag ${TAG} pointe sur un autre commit que HEAD : les fichiers de la release existante seront remplacés, le tag reste inchangé."
   fi
 fi
 
