@@ -51,6 +51,8 @@ Ajoutez un test dans `server/selftest.py` pour chaque règle de classement ou pr
 
    Le script construit l'application et le DMG, crée la release `v<version>` si elle n'existe pas (notes générées par GitHub ; pour des notes rédigées : `STOCKAGE_NOTES_FILE=notes.md bash scripts/publish_macos.sh`), joint `Stockage-<version>-macOS.dmg` et `Stockage-macOS.dmg`, puis vérifie que les deux noms sont présents sur la release. Si l'envoi échoue, relancer avec `STOCKAGE_SKIP_BUILD=1` pour réutiliser le DMG déjà construit : un brouillon laissé par la première tentative est complété puis publié.
 
+   La fenêtre du DMG est décrite dans `packaging/dmg_settings.py` (positions, taille, textes) et son fond dans `packaging/dmg/background.html` (images `background.png` et `background@2x.png` à régénérer avec Chrome, commande en tête du fichier). Le script installe `dmgbuild` dans `.build-venv` si besoin ; la fenêtre est vérifiée sur macOS 27, les anciennes versions de macOS ne l'ont pas été.
+
    La création de la release déclenche le workflow **Build Windows installer**, qui joint `Stockage-Setup-<version>.exe` et `Stockage-Windows.exe` (quelques minutes). Pour joindre les fichiers Windows à une release déjà publiée : onglet Actions → **Build Windows installer** → Run workflow, champ `tag`.
 4. Vérifier que ces deux liens répondent :
    - `https://github.com/teefloo/stockage/releases/latest/download/Stockage-macOS.dmg`

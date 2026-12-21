@@ -60,19 +60,25 @@ else
   echo "    Notarization skipped (requires a Developer ID certificate)."
 fi
 
-rm -rf release/dmg && mkdir -p release/dmg
-cp -R release/Stockage.app release/dmg/
-ln -s /Applications release/dmg/Applications
-cp packaging/LISEZ-MOI-macOS.txt "release/dmg/LISEZ-MOI - Ouvrir Stockage.txt"
+if [ ! -x .build-venv/bin/dmgbuild ]; then
+  echo "    Installing dmgbuild (DMG window layout)"
+  .build-venv/bin/pip install -q dmgbuild
+fi
 
+# Le nom du fichier dans l'image disque est le nom de base du fichier source.
+rm -rf release/dmg && mkdir -p release/dmg
+cp packaging/LISEZ-MOI-macOS.txt "release/dmg/LISEZ-MOI - Ouvrir Stockage.txt"
 DMG_PATH="release/Stockage-${VERSION}-macOS.dmg"
 rm -f "$DMG_PATH"
-hdiutil create -volname "Stockage" -srcfolder release/dmg -ov -format UDZO \
-  "$DMG_PATH" >/dev/null
+.build-venv/bin/dmgbuild -s packaging/dmg_settings.py \
+  -D "root=$(pwd)" \
+  -D "app=$(pwd)/release/Stockage.app" \
+  -D "readme=$(pwd)/release/dmg/LISEZ-MOI - Ouvrir Stockage.txt" \
+  "Stockage" "$DMG_PATH"
+rm -rf release/dmg
 if [ -n "$SIGN_IDENTITY" ]; then
   codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG_PATH"
 fi
-rm -rf release/dmg
 cp -f "$DMG_PATH" release/Stockage-macOS.dmg
 echo "Done: release/Stockage.app, ${DMG_PATH} and release/Stockage-macOS.dmg"
 ls -lh "$DMG_PATH" release/Stockage-macOS.dmg

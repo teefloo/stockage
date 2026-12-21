@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Stockage — fond de la fenêtre d'installation macOS</title>
+<!--
+  Source du fond de la fenêtre du DMG macOS (fenêtre de 660 × 576 pt).
+  Finder dessine les noms de fichiers en noir dès qu'une image de fond est
+  présente, en mode clair comme en mode sombre : le fond reste donc clair.
+  Sur macOS 26 et plus récents, la barre d'onglets et les barres du bas
+  masquent le bas de l'image : tout le contenu utile tient dans les
+  430 premiers points ; le bas (règle graduée) ne sert que de décor.
+
+  Régénérer les images (Chrome requis) :
+    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
+      --force-device-scale-factor=1 --window-size=660,536 \
+      --user-data-dir=/tmp/dmg-bg --screenshot=packaging/dmg/background.png \
+      "file://$PWD/packaging/dmg/background.html"
+    "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
+      --force-device-scale-factor=2 --window-size=660,536 \
+      --user-data-dir=/tmp/dmg-bg --screenshot=packaging/dmg/background@2x.png \
+      "file://$PWD/packaging/dmg/background.html"
+-->
+<style>
+  @font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal; font-weight: 400 700; font-display: block;
+    src: url('../../src/assets/fonts/instrument-sans-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: normal; font-weight: 400; font-display: block;
+    src: url('../../src/assets/fonts/instrument-serif-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic; font-weight: 400; font-display: block;
+    src: url('../../src/assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 660px; height: 536px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: 'Instrument Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    color: #121826;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(460px 320px at 92% -12%, rgba(74, 111, 255, .13), transparent 70%),
+      radial-gradient(420px 300px at 2% 104%, rgba(185, 200, 255, .22), transparent 72%),
+      linear-gradient(180deg, #f4f2ec 0%, #f7f5f0 58%, #fcfbf8 100%);
+  }
+  /* Bords fondus vers le blanc : si Finder agrandit la fenêtre, le raccord est invisible. */
+  body::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff 90%);
+    pointer-events: none;
+  }
+
+  /* En-tête */
+  .brand { position: absolute; left: 36px; top: 23px; display: flex; align-items: center; gap: 11px; }
+  .mark { width: 36px; height: 36px; border-radius: 11px; background: #0f1726; color: #f4f2ec; display: grid; place-items: center; }
+  .brand .name { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #121826; padding-top: 1px; }
+  .eyebrow {
+    position: absolute; right: 36px; top: 34px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #667085;
+  }
+
+  /* Règle graduée sous l'en-tête (signature du projet) */
+  .rule {
+    position: absolute; left: 36px; right: 36px; top: 76px; height: 7px;
+    background:
+      linear-gradient(90deg, rgba(18, 24, 38, .16), rgba(18, 24, 38, .16)) 0 0 / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, rgba(18, 24, 38, .22) 0, rgba(18, 24, 38, .22) 1px, transparent 1px, transparent 6px) 0 1px / 100% 3px no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  /* Titre */
+  h1 {
+    position: absolute; left: 0; right: 0; top: 96px;
+    text-align: center;
+    font-family: 'Instrument Serif', 'Iowan Old Style', Palatino, Georgia, serif;
+    font-weight: 400; font-size: 37px; line-height: 1; letter-spacing: -.005em; color: #121826;
+  }
+  h1 em { font-style: italic; color: #2347d9; }
+
+  /* Flèche de glissement (entre Stockage.app et Applications, posés par Finder) */
+  .arrow { position: absolute; left: 256px; top: 199px; }
+
+  /* Encart du bas : le fichier LISEZ-MOI est posé par Finder à gauche (88, 338) */
+  .note {
+    position: absolute; left: 170px; top: 312px; width: 454px; height: 62px;
+    border-radius: 13px; background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(16, 24, 40, .09);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03), 0 10px 24px -20px rgba(16, 24, 40, .25);
+    padding: 12px 18px 0 18px;
+  }
+  .note .l1 { font-size: 14px; font-weight: 650; letter-spacing: -.01em; color: #1c2434; }
+  .note .l1 b { font-weight: 700; color: #2347d9; }
+  .note .l2 { margin-top: 4px; font-size: 12px; color: #667085; }
+
+  /* Règle graduée de bas de fenêtre (visible sur les macOS où les barres du bas sont masquées) */
+  .foot-rule {
+    position: absolute; left: 0; right: 0; top: 488px; height: 12px;
+    background:
+      linear-gradient(90deg, rgba(18, 24, 38, .12), rgba(18, 24, 38, .12)) 0 0 / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, rgba(18, 24, 38, .2) 0, rgba(18, 24, 38, .2) 1px, transparent 1px, transparent 10px) 0 0 / 100% 7px no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <span class="mark">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="6" width="17" height="12" rx="3.2" stroke="currentColor" stroke-width="2"/>
+        <circle cx="16.4" cy="12" r="1.5" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="name">Stockage</span>
+  </div>
+  <div class="eyebrow">Installateur macOS</div>
+  <div class="rule"></div>
+
+  <h1>Glissez Stockage <em>dans Applications.</em></h1>
+
+  <svg class="arrow" width="164" height="52" viewBox="0 0 164 52" fill="none" aria-hidden="true">
+    <path d="M8 30 C 46 16, 104 13, 148 25" stroke="#2347d9" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M132 10 L 150 26 L 127 33" stroke="#2347d9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <div class="note">
+    <div class="l1">Premier lancement : ouvrez le <b>LISEZ-MOI</b></div>
+    <div class="l2">Gratuit · open source · hors ligne · aucune donnée envoyée</div>
+  </div>
+
+  <div class="foot-rule"></div>
+</body>
+</html>

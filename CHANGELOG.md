@@ -3,6 +3,12 @@
 Toutes les versions notables de Stockage sont listées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Modifié
+
+- **Fenêtre d'installation du DMG macOS habillée** : fond clair « porcelaine » au nom du projet, titre « Glissez Stockage dans Applications. », flèche vers Applications, encart « Premier lancement : ouvrez le LISEZ-MOI », icône Stockage pour le volume monté et position des icônes fixée. Construite avec `dmgbuild` (`packaging/dmg_settings.py`, fond `packaging/dmg/background.html`), installé automatiquement dans `.build-venv` par `scripts/build_macos.sh`.
+
 ## [1.1.0] - 2026-12-21
 
 Cette version est publiée avec les deux installateurs : `Stockage-1.1.0-macOS.dmg` (et son lien stable `Stockage-macOS.dmg`) et `Stockage-Setup-1.1.0.exe` (et son lien stable `Stockage-Windows.exe`).
