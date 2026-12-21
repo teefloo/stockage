@@ -9,6 +9,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et respe
 
 - **Fenêtre d'installation du DMG macOS habillée** : fond clair « porcelaine » au nom du projet, titre « Glissez Stockage dans Applications. », flèche vers Applications, encart « Premier lancement : ouvrez le LISEZ-MOI », icône Stockage pour le volume monté et position des icônes fixée. Construite avec `dmgbuild` (`packaging/dmg_settings.py`, fond `packaging/dmg/background.html`), installé automatiquement dans `.build-venv` par `scripts/build_macos.sh`.
 
+### Limites connues
+
+- Fenêtre contrôlée sur macOS 27 seulement (Finder en mode sombre, fichiers cachés et extensions affichés) : sur macOS 26 et antérieurs, la place prise par les barres de Finder diffère et n'a pas été vérifiée. Le DMG joint à la release 1.1.0 n'a pas encore cette fenêtre ; une fois remplacé, le DMG passera d'environ 8,3 Mo à 9,9 Mo.
+
 ## [1.1.0] - 2026-12-21
 
 Cette version est publiée avec les deux installateurs : `Stockage-1.1.0-macOS.dmg` (et son lien stable `Stockage-macOS.dmg`) et `Stockage-Setup-1.1.0.exe` (et son lien stable `Stockage-Windows.exe`).

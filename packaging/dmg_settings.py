@@ -16,9 +16,11 @@ files = [APP, README]
 symlinks = {"Applications": "/Applications"}
 icon = os.path.join(ROOT, "packaging", "assets", "Stockage.icns")  # icône du volume monté
 
-# Fenêtre : 660 × 576 pt. Le fond fait 660 × 536 pt (le reste est la barre de titre).
-# Sur macOS 26+, la barre d'onglets et les barres du bas prennent ~130 pt :
-# tout le contenu utile du fond tient dans les ~430 premiers points.
+# Fenêtre : 660 × 576 pt. Le fond fait 660 × 536 pt et Finder l'affiche à
+# partir du haut de la zone de contenu. Sur macOS 27, la barre d'onglets et
+# les barres du bas prennent 146 pt (67 en haut, 79 en bas) : le bas de
+# l'image est rogné et tout le contenu utile tient dans les 430 premiers
+# points. (La barre de titre seule sur les anciens macOS : non vérifié.)
 # y est mesuré depuis le bas de l'écran : une grande valeur fait ouvrir la
 # fenêtre près du haut de l'écran, quelle que soit la taille de celui-ci.
 window_rect = ((310, 100000), (660, 576))
@@ -38,12 +40,14 @@ hide_extensions = ["LISEZ-MOI - Ouvrir Stockage.txt"]
 hide = [".background.tiff", ".VolumeIcon.icns"]
 
 # Positions (en points, depuis le coin haut gauche de la zone de contenu).
+# À garder en phase avec packaging/dmg/background.html (flèche, encart).
 icon_locations = {
     "Stockage.app": (178, 222),
     "Applications": (482, 222),
     "LISEZ-MOI - Ouvrir Stockage.txt": (88, 338),
     # Fichiers techniques : garés sous la fenêtre pour ceux dont le Finder
-    # affiche les fichiers cachés (⌘⇧.).
+    # affiche les fichiers cachés (⌘⇧.) ; la barre d'état indique alors
+    # « 5 items » au lieu de 3, sans rien afficher sur le fond.
     ".background.tiff": (330, 700),
     ".VolumeIcon.icns": (430, 700),
 }
