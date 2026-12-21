@@ -28,6 +28,7 @@
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+    header :focus-visible { outline-color: var(--periwinkle); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
@@ -64,8 +65,8 @@
     .fine { font-size: 12.5px; color: #8e9bb4; margin: 14px 0 0; }
     .fine b { color: #c8d0e0; font-weight: 600; }
     .eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-    .ver-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 99px; border: 1px solid rgba(185, 200, 255, .34); background: rgba(185, 200, 255, .1); color: #d3dcf7; font-size: 12px; font-weight: 600; letter-spacing: .005em; transition: background-color .14s, border-color .14s; }
-    .ver-pill:hover { text-decoration: none; background: rgba(185, 200, 255, .2); border-color: rgba(185, 200, 255, .55); color: #fff; }
+    .ver-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 99px; border: 1px solid rgba(185, 200, 255, .58); background: rgba(185, 200, 255, .12); color: #d3dcf7; font-size: 12px; font-weight: 600; letter-spacing: .005em; transition: background-color .14s, border-color .14s; }
+    .ver-pill:hover { text-decoration: none; background: rgba(185, 200, 255, .22); border-color: rgba(185, 200, 255, .8); color: #fff; }
     .ver-dot { width: 6px; height: 6px; border-radius: 50%; background: #6ee7a8; box-shadow: 0 0 0 3px rgba(110, 231, 168, .18); flex: none; }
 
     .cmd { margin-top: 26px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; max-width: 100%; }
@@ -161,7 +162,7 @@
     .os .small { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
 
     /* Release */
-    .release { padding: 34px 0 0; scroll-margin-top: 16px; }
+    .release { padding-top: 34px; scroll-margin-top: 16px; }
     .rel-card { position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px 26px 24px; display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 18px 38px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 14px 34px -26px rgba(16, 24, 40, .32); }
     .rel-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 99px; background: #e9f5ee; border: 1px solid rgba(24, 121, 78, .22); color: #145c3b; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
     .rel-dot { width: 6px; height: 6px; border-radius: 50%; background: #1f9d63; flex: none; }
@@ -252,7 +253,8 @@
   </header>
 
   <main>
-    <section id="nouveautes" class="wrap release" aria-label="Dernière version publiée">
+    <section id="nouveautes" class="wrap release">
+      <h2 class="sr-only">Nouveautés de la version 1.1.0</h2>
       <div class="rel-card">
         <div class="rel-head">
           <span class="rel-badge"><span class="rel-dot" aria-hidden="true"></span>Dernière version</span>
@@ -381,7 +383,7 @@
       <div class="install">
         <div class="os">
           <div class="os-head">
-            <h3>macOS</h3><span>Apple Silicon + Intel · 8,2 Mo</span>
+            <h3>macOS</h3><span>Apple Silicon + Intel · 8,3 Mo</span>
           </div>
           <p><b>Le plus simple :</b> ouvrez Terminal, collez la commande ci-dessous et appuyez sur Entrée. Stockage est installé dans Applications, l’avertissement de macOS est retiré et l’application s’ouvre.</p>
           <pre>curl -fsSL https://raw.githubusercontent.com/teefloo/stockage/main/scripts/install_macos.sh | bash</pre>
